@@ -117,15 +117,14 @@ export function drawEnginePanel(e,s,prof,type,fan,flapStatus,gearStatus,FT,txt,l
    return
  }
 
- // 2. Boeing 787 / 777X — wide low-profile lower center EICAS/MFD (engines left, systems right)
- if(fam==='787'||fam==='777X'){
-   const is777=fam==='777X'
-   e.fillStyle=is777?'#0b0907':'#05080c'
+ // 2. Boeing 787 — wide low-profile lower center EICAS/MFD (engines left, systems right)
+ if(fam==='787'){
+   e.fillStyle='#05080c'
    e.fillRect(0,0,540,420)
-   txt(e,type.code+'  ·  '+type.engine,170,32,20,is777?amber:cyan)
-   txt(e,is777?'PRO LINE FUSION':'GEnx EICAS',445,32,16,is777?'#ffd08a':'#63f2df')
-   line(e,18,52,522,52,is777?'#746350':'#2f4150',2)
-   line(e,278,64,278,402,is777?'#5e4f3f':'#293845',2)
+   txt(e,type.code+'  ·  '+type.engine,170,32,20,cyan)
+   txt(e,'GEnx EICAS',445,32,16,'#63f2df')
+   line(e,18,52,522,52,'#2f4150',2)
+   line(e,278,64,278,402,'#293845',2)
    for(let i=0;i<2;i++){
      const achieved=fan(s,i)
      const cmd=Math.max(0,Math.min(100,s.throttle||0))
@@ -137,7 +136,7 @@ export function drawEnginePanel(e,s,prof,type,fan,flapStatus,gearStatus,FT,txt,l
      line(e,x+(r-4)*Math.cos(cmdAng),y+(r-4)*Math.sin(cmdAng),x+(r+8)*Math.cos(cmdAng),y+(r+8)*Math.sin(cmdAng),white,2.5)
      line(e,x,y,x+r*Math.cos(end),y+r*Math.sin(end),white,3.5)
      txt(e,achieved.toFixed(1),x,y+16,24,achieved>96?amber:green)
-     txt(e,'N1 #'+(i+1),x,y-76,17,is777?amber:cyan)
+     txt(e,'N1 #'+(i+1),x,y-76,17,cyan)
      const egt=Math.round(380+achieved*5.15)
      txt(e,'EGT '+egt,x,y+86,16,egt>885?amber:green)
    }
@@ -147,12 +146,43 @@ export function drawEnginePanel(e,s,prof,type,fan,flapStatus,gearStatus,FT,txt,l
      ['GEAR',gearStatus(s)],
      ['RAD ALT',Math.round(s.agl*FT)+' FT'],
      ['TRIM',s.trim.toFixed(1)+'°'],
-     [prof.extra,s.ground&&s.idx===6?'FOLDED':'NORM']
+     [prof.extra,'NORM']
    ]
    rows.forEach(([k,v],i)=>{
      const y=96+i*52
-     txt(e,k,352,y,19,is777?'#ffd08a':cyan)
-     txt(e,v,474,y,21,is777&&i===5?amber:green)
+     txt(e,k,352,y,19,cyan)
+     txt(e,v,474,y,21,green)
+   })
+   return
+ }
+
+ // 3. Boeing 747-400 — authentic 4-column vertical tape/bar EICAS (EPR/N1/EGT)
+ if(fam==='747'){
+   e.fillStyle='#050406'
+   e.fillRect(0,0,540,420)
+   txt(e,'B744 EICAS  ·  CF6-80C2',190,26,16,amber)
+   txt(e,'TAT +18°C',455,26,14,white)
+   line(e,18,42,522,42,'#4a3b2e',1.5)
+   // Vertical bar columns for Engines 1..4 (matching real 747-400 photo!)
+   for(let i=0;i<4;i++){
+     const achieved=fan(s,i)
+     const x=82+i*124
+     txt(e,'E'+(i+1),x,64,15,cyan)
+     // N1 vertical bar
+     const h=Math.round(145*achieved/100)
+     e.fillStyle='#141820';e.fillRect(x-20,82,40,145)
+     e.fillStyle=achieved>96?amber:'#64d8ff';e.fillRect(x-16,82+145-h,32,h)
+     e.strokeStyle='#a8b8c8';e.lineWidth=1.5;e.strokeRect(x-20,82,40,145)
+     txt(e,achieved.toFixed(1),x,246,18,achieved>96?amber:green)
+     const egt=Math.round(380+achieved*5.15)
+     txt(e,'EGT '+egt,x,272,13,egt>885?amber:green)
+   }
+   line(e,18,292,522,292,'#4a3b2e',1.5)
+   const rows=[['TOTAL FUEL',Math.round(s.fuel)+' KG'],['FLAPS',flapStatus(s)],['GEAR',gearStatus(s)],['STAB TRIM',s.trim.toFixed(1)+'°']]
+   rows.forEach(([k,v],i)=>{
+     const col=i<2?0:1,row=i%2
+     txt(e,k,col?340:108,330+row*46,16,cyan)
+     txt(e,v,col?465:228,330+row*46,18,green)
    })
    return
  }

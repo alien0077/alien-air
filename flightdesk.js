@@ -42,7 +42,7 @@ export function front(s){
    if(screen.hidden)$('sysOpen').click()
    screen.querySelector('[data-page="'+id+'"]').click()
  }
- if([5,6].includes(s.idx)){
+ if(s.idx===5){
    const left=['ENG','FUEL','F/CTL','WHEEL','AIR','PERF']
    const right=['FD','ILS','MAP','STD','FPV','CHR']
    left.forEach((id,i)=>{
@@ -55,9 +55,6 @@ export function front(s){
      })
      r.textContent=key;r.className='mfdKey'
    })
- }else if([3,4].includes(s.idx)){
-   add('WHEEL',100,121,30,'起落架與煞車載重',page('WHEEL'))
-   add('PERF',380,121,30,'性能與重量',page('PERF'))
  }else{
    add('WHEEL',100,121,30,'起落架與煞車載重',page('WHEEL'))
    add('PERF',380,121,30,'性能與重量',page('PERF'))
