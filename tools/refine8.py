@@ -279,19 +279,19 @@ for y,rx,rz,zc in neck_levels:
  neck_secs.append(make_n())
 loft_sections('Eroded neck',neck_secs,56,'ba9563')
 
-# 8. ICONIC WIDE FLARED NEMES ROYAL HEADDRESS (flat-topped crown, sweeping winged sides, straight chest lappets).
+# 8. ICONIC WIDE FLARED NEMES ROYAL HEADDRESS (cleanly seated behind the portrait, crisp continuous pleats).
 nemes_levels=[
  # (y, half_width, depth_back, z_center, squareness)
- (10.3,4.85,2.45,9.6,3.4),
- (11.8,5.10,2.75,9.7,3.2),
- (13.2,5.65,3.15,9.9,3.1),
- (14.6,6.35,3.50,10.0,3.0),
- (15.8,6.55,3.65,10.1,3.0),
- (17.0,6.20,3.75,10.0,3.1),
- (18.1,5.35,3.75,9.9,3.2),
- (19.0,4.20,3.50,9.8,3.4),
- (19.65,2.95,2.95,9.75,3.4),
- (19.95,1.65,1.95,9.7,3.2),
+ (10.3,5.15,2.55,9.35,3.4),
+ (11.8,5.45,2.85,9.45,3.2),
+ (13.2,6.05,3.25,9.65,3.1),
+ (14.6,6.65,3.60,9.80,3.0),
+ (15.8,6.85,3.75,9.90,3.0),
+ (17.0,6.45,3.85,9.85,3.1),
+ (18.1,5.55,3.80,9.75,3.2),
+ (19.0,4.35,3.50,9.65,3.4),
+ (19.65,3.05,2.95,9.60,3.4),
+ (19.95,1.70,1.95,9.55,3.2),
 ]
 nemes_secs=[]
 for y,rx,rz,zc,p in nemes_levels:
@@ -299,90 +299,106 @@ for y,rx,rz,zc,p in nemes_levels:
   def sec(a,j):
    ca,sa=cos(a),sin(a)
    x,z=super_ellipse(a,rx,rz,p)
-   # Sweep the outer wings backward slightly, keep the front cleanly behind the face plane
-   if ca>0:z*=0.62
+   if ca>0:z*=0.58
    else:z*=1.18
-   z-=0.95*(abs(sa)**1.5)
-   pleat=.095*sin(y*6.2)*smoothstep(.32,.9,abs(sa))
-   e=strata(y,x,zc+z,amp=.24)
-   return (x+pleat*(1 if sa>=0 else -1)+e*.26*sa,y,zc+z+e*.22*ca)
+   z-=0.85*(abs(sa)**1.45)
+   # Continuous crisp sculpted horizontal Nemes pleats across the flared wings
+   pleat=.13*sin(y*6.8)*smoothstep(.25,.75,abs(sa))
+   e=strata(y,x,zc+z,amp=.20)
+   return (x+pleat*(1 if sa>=0 else -1)+e*.18*sa,y,zc+z+e*.18*ca+.10*pleat*max(0,ca))
   return sec
  nemes_secs.append(make_nm())
-loft_sections('Nemes headdress',nemes_secs,84,'c9a672')
+loft_sections('Nemes headdress',nemes_secs,96,'c9a672')
 
-# Draped Nemes chest lappets (two flat vertical striped flaps hanging onto the front shoulders/chest)
+# Draped Nemes chest lappets (two flat pleated flaps framing the neck and resting on shoulders)
 for side in (-1,1):
  lappet_secs=[]
- for y,cx,hw,cz in [(8.1,side*3.45,1.28,12.15),(10.2,side*3.65,1.34,12.05),(12.4,side*3.85,1.42,11.85),(14.2,side*3.95,1.48,11.65)]:
+ for y,cx,hw,cz in [(8.1,side*3.65,1.38,11.95),(10.2,side*3.85,1.44,11.88),(12.4,side*4.05,1.52,11.72),(14.4,side*4.15,1.56,11.55)]:
   def make_lp(y=y,cx=cx,hw=hw,cz=cz):
    def sec(a,j):
-    x,z=super_ellipse(a,hw,.78,3.6)
-    pleat=.065*sin(y*7.8)
+    x,z=super_ellipse(a,hw,.82,3.6)
+    pleat=.11*sin(y*7.4)
     return (cx+x,y,cz+z+pleat*max(0,cos(a)))
    return sec
   lappet_secs.append(make_lp())
- loft_sections('Nemes lappet',lappet_secs,32,'c49f6b')
- # Carved Nemes headband stripe & subtle side ribs
- for j in range(11):
-  y=13.2+j*.49
-  tube('Nemes pleat','a88354',(side*(3.2+j*.04),y,11.95),(side*(5.85-.13*abs(j-4)),y-.28,9.65),.075,n=6)
+ loft_sections('Nemes lappet',lappet_secs,36,'c49f6b')
 
-# Flat Nemes forehead brow band & remnant royal uraeus (cobra) base at crown center
-block('Forehead band','b58f5e',0,17.85,13.65,4.9,.46,.95,.14)
-oval('Uraeus remnant','b08957',0,18.28,14.12,.42,.62,.42)
+# Clean rear Nemes pigtail descending down the back of the neck
+tube('Nemes queue','b99562',(0,15.5,6.6),(0,9.8,7.1),1.15,.82,12)
 
-# Rear Nemes pigtail descending down the back of the neck
-tube('Nemes queue','b99562',(0,15.5,6.9),(0,9.8,7.4),1.15,.82,12)
-
-# 9. SERENE EGYPTIAN PORTRAIT (pushed cleanly forward of the Nemes plane, flat eroded nose scar).
+# 9. HIGH-RELIEF OLD KINGDOM GREAT SPHINX PORTRAIT (broad square brow, carved eye sockets, broken nose scar, serene lips).
 def g2(x,y,x0,y0,wx,wy):return exp(-((abs(x)-x0)/wx)**2-((y-y0)/wy)**2)
-face_levels=[
- (12.6,1.35,1.65,12.55),
- (13.2,1.98,2.15,12.70),
- (14.0,2.42,2.55,12.75),
- (14.8,2.66,2.72,12.72),
- (15.6,2.75,2.76,12.68),
- (16.4,2.70,2.74,12.64),
- (17.2,2.58,2.62,12.56),
- (17.9,2.40,2.35,12.42),
- (18.5,1.95,1.82,12.20),
-]
+def seg_d(x,y,ax,ay,bx,by):
+ dx,dy=bx-ax,by-ay
+ t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy+1e-6),0.0,1.0)
+ return sqrt((x-ax-t*dx)**2+(y-ay-t*dy)**2)
+
+face_levels=[]
+for k in range(38):
+ u=k/37.0
+ y=lerp(12.6,19.35,u)
+ # Authentic Old Kingdom square-oval skull profile tucking cleanly under the Nemes crown
+ if u<0.20:
+  t=u/0.20;rx=lerp(1.38,2.18,t**0.72);rz=lerp(1.65,2.45,t**0.72);zc=lerp(12.15,12.50,t)
+ elif u<0.74:
+  t=(u-0.20)/0.54;rx=lerp(2.18,2.80,sin(t*pi*0.72));rz=lerp(2.45,2.76,sin(t*pi*0.75));zc=lerp(12.50,12.55,t)
+ else:
+  t=(u-0.74)/0.26;rx=lerp(2.74,1.35,t**1.65);rz=lerp(2.68,1.25,t**1.65);zc=lerp(12.55,11.65,t)
+ face_levels.append((y,rx,rz,zc))
+
 face_secs=[]
 for y,rx,rz,zc in face_levels:
  def make_fc(y=y,rx=rx,rz=rz,zc=zc):
   def sec(a,j):
    ca,sa=cos(a),sin(a)
-   x=rx*sa;z=zc+rz*ca
-   if ca>.08:
-    front=smoothstep(.08,.65,ca)
-    # High broad Egyptian cheekbones
-    cheek=.28*g2(x,y,1.35,15.3,.68,.62)
-    # Subtle serene eye sockets
-    socket=-.24*g2(x,y,1.02,16.18,.68,.28)
-    # Gentle straight brow ridge
-    brow=.16*g2(x,y,1.02,16.68,.92,.18)
-    # ERODED/MISSING NOSE: flat recessed triangular scar where the nose bridge once stood
-    nose_base=.18*g2(x,y,0,15.8,.36,.52)
-    nose_scar=-.20*g2(x,y,0,15.12,.52,.36)
-    # Subtle calm lips (wide, thin, slightly curved)
-    upper_lip=.17*g2(x,y,0,14.28,.98,.13)
-    mouth_line=-.13*g2(x,y,0,14.06,.94,.08)
-    lower_lip=.15*g2(x,y,0,13.84,.84,.12)
-    # Firm regal chin
-    chin=.19*g2(x,y,0,13.20,.72,.35)
-    relief=cheek+socket+brow+nose_base+nose_scar+upper_lip+mouth_line+lower_lip+chin
+   x=rx*(abs(sa)**0.90)*(1 if sa>=0 else -1)
+   z=zc+rz*ca
+   if ca>0.02:
+    front=smoothstep(0.02,0.45,ca)
+    ax=abs(x)
+    # 1. Flush royal Nemes forehead headband ridge curving cleanly across upper brow
+    brow_band=0.18*smoothstep(17.65,17.88,y)*smoothstep(18.50,18.24,y)
+    # Eroded uraeus (royal cobra) remnant centered on forehead band
+    uraeus=0.28*exp(-(ax/0.30)**2-((y-18.14)/0.40)**2)
+    # 2. Broad straight horizontal brow ridge (Old Kingdom signature)
+    brow_d=seg_d(ax,y,0.16,16.82,1.88,16.74)
+    brow=0.34*exp(-(brow_d/0.26)**2)
+    # 3. Recessed calm almond eye sockets
+    socket=-0.38*g2(x,y,1.06,16.16,0.70,0.36)
+    # 4. Sculpted eyeball + carved upper & lower eyelids
+    eyeball=0.24*g2(x,y,1.06,16.16,0.46,0.18)
+    upper_lid=0.21*exp(-(seg_d(ax,y,0.62,16.22,1.50,16.20)/0.08)**2)
+    lower_lid=0.15*exp(-(seg_d(ax,y,0.68,16.05,1.44,16.07)/0.07)**2)
+    wing=0.08*exp(-(seg_d(ax,y,1.48,16.19,1.86,16.17)/0.055)**2)
+    # 5. High, broad protruding cheekbones + smooth lower cheek transition
+    cheek=0.40*g2(x,y,1.46,15.32,0.74,0.56)-0.12*g2(x,y,1.50,14.28,0.58,0.48)
+    # 6. AUTHENTIC BROKEN NOSE: projecting narrow bridge ending in a clean flat vertical triangular scar
+    nose_bridge=0.34*exp(-(ax/0.28)**2-((y-16.24)/0.54)**2)*smoothstep(15.70,16.12,y)
+    scar_w=lerp(0.46,0.24,clamp((y-15.00)/0.92,0.0,1.0))
+    scar=-0.22*exp(-(ax/scar_w)**2-((y-15.44)/0.44)**2)*smoothstep(14.92,15.08,y)*smoothstep(16.02,15.80,y)
+    nostril=0.08*g2(x,y,0.48,15.02,0.20,0.12)
+    # 7. Subtle philtrum groove beneath nose
+    philtrum=-0.08*exp(-(ax/0.16)**2-((y-14.68)/0.22)**2)
+    # 8. Calm, serene, enigmatic Old Kingdom lips (balanced width & relief)
+    lip_w=0.90
+    upper_lip=0.22*exp(-(seg_d(ax,y,0.0,14.34,lip_w*0.92,14.39)/0.14)**2)
+    mouth_crease=-0.24*exp(-(seg_d(ax,y,0.0,14.18,lip_w,14.25)/0.065)**2)
+    lower_lip=0.22*exp(-(seg_d(ax,y,0.0,13.99,lip_w*0.85,14.05)/0.15)**2)
+    # 9. Labiomental dip & firm square carved Egyptian chin
+    chin_dip=-0.16*exp(-(ax/0.54)**2-((y-13.70)/0.17)**2)
+    chin=0.30*exp(-(ax/0.72)**2-((y-13.26)/0.38)**2)
+    relief=(brow_band+uraeus+brow+socket+eyeball+upper_lid+lower_lid+wing
+            +cheek+nose_bridge+scar+nostril+philtrum+upper_lip+mouth_crease+lower_lip+chin_dip+chin)
     z+=front*relief
-   z+=.018*sin(y*8.5+x*2.1)*cos(x*4.2)
+   z+=0.018*sin(y*9.2+x*1.8)*cos(x*4.5)
    return (x,y,z)
   return sec
  face_secs.append(make_fc())
-loft_sections('Carved portrait',face_secs,96,'d2b27e')
+loft_sections('Carved portrait',face_secs,128,'d4b482')
 
-# Sculpted stone eye sockets & large carved Egyptian ears (no protruding dark bead eyes)
+# Large flat carved Egyptian ears tucked flush against the temples
 for side in (-1,1):
- oval('Upper eyelid','cfb07d',side*.98,16.32,15.26,.58,.10,.16)
- oval('Lower eyelid','c3a170',side*.98,16.06,15.18,.52,.08,.14)
- oval('Carved ear','c8a572',side*2.86,15.72,11.95,.34,1.16,.62)
+ oval('Carved ear','c8a572',side*2.64,15.72,11.65,.34,1.14,.58)
 
 # 10. Low stepped quarry rock ledges framing the base of the sunken enclosure so it sits in bedrock.
 for side in (-1,1):
