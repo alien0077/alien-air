@@ -140,6 +140,18 @@ export function makeJet(s){
      const pod=mesh(jet,new T.CapsuleGeometry(.22,2.2,6,12),panel,side*B*.89,r*.36,.19*L)
      pod.rotation.x=Math.PI/2
    }
+   // Signature Boeing 737 MAX AT split-scimitar lower downward winglet blade
+   if(s.idx===3||s.idx===4){
+     const g=new T.BufferGeometry()
+     const x0=side*B*.982,x1=side*B*.998,y0=r*.83,y1=r*.18,z0=.24*L,z1=.277*L,zt0=.274*L,zt1=.302*L
+     g.setAttribute('position',new T.Float32BufferAttribute([
+       x0,y0,z0, x0,y0,z1, x1,y1,zt0,
+       x0,y0,z1, x1,y1,zt1, x1,y1,zt0
+     ],3))
+     g.computeVertexNormals()
+     const lo=new T.Mesh(g,new T.MeshStandardMaterial({color:0x103450,roughness:.24,metalness:.25,side:T.DoubleSide}))
+     jet.add(lo)
+   }
    const light=mesh(jet,new T.SphereGeometry(.16),new T.MeshBasicMaterial({color:side>0?0x00ff9e:0xff3024}),...lightPos.toArray())
    lights.push(light)
  }
