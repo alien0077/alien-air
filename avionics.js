@@ -84,9 +84,80 @@ export function drawFlightDirector(c,s,prof,line){
 
 export function drawEnginePanel(e,s,prof,type,fan,flapStatus,gearStatus,FT,txt,line,ring){
  const green='#62ffa7',amber='#ffd071',white='#fff',cyan=prof.accent
- // Header bar distinguishing manufacturer & type
+ const fam=prof.family
  e.fillStyle=prof.maker==='airbus'?'#050a11':'#04080e'
  e.fillRect(0,0,540,420)
+
+ // Family-specific proportional layouts matching real display geometry:
+ // 1. Boeing 737 MAX — narrow tall split-screen EICAS (stacked vertical gauges)
+ if(fam==='737'){
+   txt(e,type.code+' EICAS',270,28,22,cyan)
+   line(e,24,46,516,46,'#5a5248',2)
+   for(let i=0;i<2;i++){
+     const achieved=fan(s,i)
+     const cmd=Math.max(0,Math.min(100,s.throttle||0))
+     const cx=270,cy=114+i*104,r=42
+     const end=(.8+1.4*achieved/100)*Math.PI
+     const cmdAng=(.8+1.4*cmd/100)*Math.PI
+     ring(e,cx,cy,r,'#394b5d',.8*Math.PI,2.2*Math.PI,7)
+     ring(e,cx,cy,r,achieved>96?amber:green,.8*Math.PI,end,6)
+     line(e,cx+(r-4)*Math.cos(cmdAng),cy+(r-4)*Math.sin(cmdAng),cx+(r+7)*Math.cos(cmdAng),cy+(r+7)*Math.sin(cmdAng),white,2.5)
+     line(e,cx,cy,cx+r*Math.cos(end),cy+r*Math.sin(end),white,3)
+     txt(e,'ENG '+(i+1)+' N1',116,cy-8,18,cyan)
+     txt(e,achieved.toFixed(1)+'%',434,cy-8,22,achieved>96?amber:green)
+     const egt=Math.round(380+achieved*5.15)
+     txt(e,'EGT '+egt+'°C',434,cy+22,16,egt>885?amber:green)
+   }
+   line(e,24,264,516,264,'#5a5248',1.5)
+   const rows=[['FUEL',Math.round(s.fuel)+' KG'],['FLAPS',flapStatus(s)],['GEAR',gearStatus(s)],['TRIM',s.trim.toFixed(1)+'°']]
+   rows.forEach(([k,v],i)=>{
+     const y=296+i*30
+     txt(e,k,140,y,19,cyan);txt(e,v,380,y,21,green)
+   })
+   return
+ }
+
+ // 2. Boeing 787 / 777X — wide low-profile lower center EICAS/MFD (engines left, systems right)
+ if(fam==='787'||fam==='777X'){
+   const is777=fam==='777X'
+   e.fillStyle=is777?'#0b0907':'#05080c'
+   e.fillRect(0,0,540,420)
+   txt(e,type.code+'  ·  '+type.engine,170,32,20,is777?amber:cyan)
+   txt(e,is777?'PRO LINE FUSION':'GEnx EICAS',445,32,16,is777?'#ffd08a':'#63f2df')
+   line(e,18,52,522,52,is777?'#746350':'#2f4150',2)
+   line(e,278,64,278,402,is777?'#5e4f3f':'#293845',2)
+   for(let i=0;i<2;i++){
+     const achieved=fan(s,i)
+     const cmd=Math.max(0,Math.min(100,s.throttle||0))
+     const x=80+i*126,y=185,r=52
+     const end=(.8+1.4*achieved/100)*Math.PI
+     const cmdAng=(.8+1.4*cmd/100)*Math.PI
+     ring(e,x,y,r,'#394b5d',.8*Math.PI,2.2*Math.PI,9)
+     ring(e,x,y,r,achieved>96?amber:green,.8*Math.PI,end,8)
+     line(e,x+(r-4)*Math.cos(cmdAng),y+(r-4)*Math.sin(cmdAng),x+(r+8)*Math.cos(cmdAng),y+(r+8)*Math.sin(cmdAng),white,2.5)
+     line(e,x,y,x+r*Math.cos(end),y+r*Math.sin(end),white,3.5)
+     txt(e,achieved.toFixed(1),x,y+16,24,achieved>96?amber:green)
+     txt(e,'N1 #'+(i+1),x,y-76,17,is777?amber:cyan)
+     const egt=Math.round(380+achieved*5.15)
+     txt(e,'EGT '+egt,x,y+86,16,egt>885?amber:green)
+   }
+   const rows=[
+     ['FUEL',Math.round(s.fuel)+' KG'],
+     ['FLAPS',flapStatus(s)],
+     ['GEAR',gearStatus(s)],
+     ['RAD ALT',Math.round(s.agl*FT)+' FT'],
+     ['TRIM',s.trim.toFixed(1)+'°'],
+     [prof.extra,s.ground&&s.idx===6?'FOLDED':'NORM']
+   ]
+   rows.forEach(([k,v],i)=>{
+     const y=96+i*52
+     txt(e,k,352,y,19,is777?'#ffd08a':cyan)
+     txt(e,v,474,y,21,is777&&i===5?amber:green)
+   })
+   return
+ }
+
+ // Header bar distinguishing manufacturer & type
  txt(e,type.code+'  ·  '+prof.family,106,30,15,white)
  txt(e,type.engine,412,30,14,cyan)
  line(e,18,46,522,46,prof.maker==='airbus'?'#2d4a62':'#33485b',1.2)
@@ -104,26 +175,22 @@ export function drawEnginePanel(e,s,prof,type,fan,flapStatus,gearStatus,FT,txt,l
    const redAng=(.8+1.4*.98)*Math.PI
    ring(e,x,dialY,dialR,'#394b5d',.8*Math.PI,2.2*Math.PI,prof.engines===4?7:9)
    ring(e,x,dialY,dialR,achieved>96?amber:green,.8*Math.PI,end,prof.engines===4?6:8)
-   // Commanded thrust bug (Airbus cyan / Boeing white caret)
    const bx=x+(dialR+8)*Math.cos(cmdAng),by=dialY+(dialR+8)*Math.sin(cmdAng)
    line(e,x+(dialR-4)*Math.cos(cmdAng),dialY+(dialR-4)*Math.sin(cmdAng),bx,by,prof.maker==='airbus'?cyan:white,2.5)
-   // Redline tick
    line(e,x+(dialR-7)*Math.cos(redAng),dialY+(dialR-7)*Math.sin(redAng),x+(dialR+7)*Math.cos(redAng),dialY+(dialR+7)*Math.sin(redAng),'#ff4f3a',3)
-   // Needle
    line(e,x,dialY,x+(dialR+2)*Math.cos(end),dialY+(dialR+2)*Math.sin(end),white,prof.engines===4?3:4)
-   // Digital value box
    e.fillStyle='#09131d';e.strokeStyle=achieved>96?amber:'#4c6579';e.lineWidth=1.2
    e.fillRect(x-(prof.engines===4?32:42),dialY+(prof.engines===4?12:18),prof.engines===4?64:84,prof.engines===4?24:30)
    e.strokeRect(x-(prof.engines===4?32:42),dialY+(prof.engines===4?12:18),prof.engines===4?64:84,prof.engines===4?24:30)
    txt(e,achieved.toFixed(1),x,dialY+(prof.engines===4?24:33),prof.engines===4?17:24,achieved>96?amber:green)
-   // Simulated EGT readout beneath each dial
    const egt=Math.round(380+achieved*5.15)
    txt(e,'EGT '+egt,x,dialY+(prof.engines===4?64:86),prof.engines===4?12:15,egt>885?amber:green)
  }
  txt(e,prof.metric,270,prof.engines===4?54:62,16,cyan)
 
- // Divider above systems summary
- line(e,18,224,522,224,'#2b3e52',1.2)
+ // Divider above systems summary — Airbus A350/A320 get a clear horizontal E/WD | SD split line
+ line(e,18,224,522,224,fam==='A350'||fam==='A320'?'#5fe8ff':'#2b3e52',fam==='A350'||fam==='A320'?2.5:1.2)
+ if(fam==='A350'||fam==='A320')txt(e,'ECAM SD',270,242,13,cyan)
  const rows=[
    [prof.unitLabel,Math.round(s.fuel)+' KG'],
    ['FLAPS',flapStatus(s)],
@@ -134,7 +201,7 @@ export function drawEnginePanel(e,s,prof,type,fan,flapStatus,gearStatus,FT,txt,l
  ]
  rows.forEach(([label,val],i)=>{
    const col=i<3?0:1,row=i%3
-   const lx=col?340:98,vx=col?458:215,y=266+row*48
+   const lx=col?340:98,vx=col?458:215,y=(fam==='A350'||fam==='A320'?276:266)+row*48
    txt(e,label,lx,y,15,prof.maker==='airbus'?'#d2e4f0':cyan)
    txt(e,val,vx,y,17,green)
  })

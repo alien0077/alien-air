@@ -134,6 +134,19 @@
 /* Machined bezels and daylight reflections */
 #panel .mcp{background:linear-gradient(#707a7e 0%,#3e4e5a 7%,#303e49 92%,#1c2832 99%);box-shadow:0 5px 9px #000b,inset 0 1px #ffffff61,inset 0 -2px #131415;border:2px solid #222a2e}
 #panel.boeing .mcp{background:linear-gradient(#77716a,#524d44 12%,#403e3c 89%,#242323)}
+#panel.meshDeck[data-variant="A35K"] .mcp,#panel.meshDeck[data-variant="A35U"] .mcp{background:linear-gradient(#4c6073,#2b3948 16%,#1d2732 90%,#10161c);border-color:#4c6e8f}
+#panel.meshDeck[data-variant="A21X"] .mcp{background:linear-gradient(#7f92a6,#5c6e80 18%,#455463 90%,#2d3741);border-color:#26303a}
+#panel.meshDeck[data-variant="A388"] .mcp{background:linear-gradient(#8b97a3,#63707d 16%,#4a5560 90%,#2f3740);border-color:#3a444e}
+#panel.meshDeck[data-variant="B3XM"] .mcp,#panel.meshDeck[data-variant="B37M"] .mcp{background:linear-gradient(#6e6357,#4e473f 15%,#38332e 90%,#221f1c);border-color:#1a1714}
+#panel.meshDeck[data-variant="B78X"] .mcp{background:linear-gradient(#353a42,#20242a 18%,#14171c 90%,#0b0d10);border-color:#3c7c8c}
+#panel.meshDeck[data-variant="B779"] .mcp{background:linear-gradient(#8a765f,#655543 16%,#4a3e31 90%,#2e271e);border-color:#8c7352}
+#panel.meshDeck[data-variant="B744"] .mcp{background:linear-gradient(#94785b,#6b5540 16%,#4d3e2e 90%,#2f251c);border-color:#382c20}
+#panel.meshDeck:is([data-variant="A21X"],[data-variant="B744"]) #screens .display,#panel.meshDeck:is([data-variant="A21X"],[data-variant="B744"]) #duplicates canvas{border:3px solid #16181a!important;border-radius:4px}
+#panel.meshDeck:is([data-variant="A35K"],[data-variant="A35U"],[data-variant="B78X"],[data-variant="B779"]) #screens .display,#panel.meshDeck:is([data-variant="A35K"],[data-variant="A35U"],[data-variant="B78X"],[data-variant="B779"]) #duplicates canvas{border:1px solid #0e1217!important;border-radius:2px}
+#panel.meshDeck[data-variant="B78X"] #flightData{color:#7af7e8;border-color:#3c7c8c}
+#panel.meshDeck[data-variant="B779"] #flightData{color:#ffd584;border-color:#8c7352}
+#panel.meshDeck:is([data-variant="B3XM"],[data-variant="B37M"]) #flightData{top:74.5%;left:50%;font-size:clamp(6px,.58vw,11px);padding:2px 5px}
+#panel.meshDeck:is([data-variant="B3XM"],[data-variant="B37M"]) #gearBulbs{left:47.3%!important;top:46%!important}
 #panel .dial{border-radius:3px;background:linear-gradient(165deg,#16191b,#050505 50%,#202120);box-shadow:inset 1px 1px 5px #000,0 1px #fef1c54f}
 #panel .dial button{font-size:15px;color:#ebece5;text-shadow:0 1px #000;background:radial-gradient(ellipse 12px 15px at center,#66665e 32%,#3a3833 62%,#aaa8a2 66%,#2a2b2c 77%,transparent 80%)}
 #panel .dial button:active{transform:rotate(24deg);filter:brightness(1.3)}

@@ -55,6 +55,9 @@ export function front(s){
      })
      r.textContent=key;r.className='mfdKey'
    })
+ }else if([3,4].includes(s.idx)){
+   add('WHEEL',100,121,30,'起落架與煞車載重',page('WHEEL'))
+   add('PERF',380,121,30,'性能與重量',page('PERF'))
  }else{
    add('WHEEL',100,121,30,'起落架與煞車載重',page('WHEEL'))
    add('PERF',380,121,30,'性能與重量',page('PERF'))
@@ -87,6 +90,7 @@ function swap(s){
  const lever=$('frontGear'),ai=$('standbyAI')
  s.meshDeck=enabled
  panel.classList.toggle('meshDeck',enabled)
+ panel.dataset.variant=data.id
  $('modelPlate').querySelector('small').textContent=enabled?data.id+' · 3D 前板':$('deckPhoto').alt
  $('deckMode').textContent=enabled?'參考面板':'3D 前板'
  if(!enabled){const img=$('deckPhoto');img.src=img.dataset.url||img.getFallback()}
@@ -97,8 +101,9 @@ function swap(s){
  s.mount=enabled?[data.gear/4.8,47,10,data.ai/4.8,31.6,4]:old.mount
  if(enabled){
    stage.style.cssText='width:100%;height:100%;top:0;left:0'
-   lever.style.cssText='height:16%;left:'+s.mount[0]+'%'
-   ai.style.cssText='top:31.6%;width:4%;left:'+s.mount[3]+'%'
+   const is737=[3,4].includes(s.idx)
+   lever.style.cssText='height:16%;left:'+s.mount[0]+'%'+(is737?';top:47%':'')
+   ai.style.cssText='top:'+(is737?'31.5%':'31.6%')+';width:'+(is737?'5.2%':'4%')+';left:'+s.mount[3]+'%'
  }else{
    stage.style.cssText=old.stage;lever.style.cssText=old.gear;ai.style.cssText=old.ai
  }
