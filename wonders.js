@@ -141,6 +141,16 @@ export function monument(parent,key,h,study=false,prepareModel=null){
      const roof=mesh(m,new T.ConeGeometry(4.8,3.6,4),incaStone,hx,hy+5.4,hz)
      roof.rotation.y=Math.PI/4;roof.scale.set(0.95,1.0,1.55)
    }
+   // Iconic Huayna Picchu & Huchuy Picchu twin granite peaks rising behind the citadel
+   if(!study&&prepareModel){
+     prepareModel('huaynaPicchu')?.then(geo=>{
+       if(parent.userData.closed)return
+       const maps=pbrMaps('granite',0.15)
+       const peak=new T.Mesh(geo,finish(new T.MeshStandardMaterial({color:0xffffff,bumpMap:maps.bumpMap,bumpScale:.45,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.94,metalness:0}),'monolith'))
+       peak.castShadow=peak.receiveShadow=true
+       m.add(peak);parent.userData.version++
+     }).catch(e=>console.warn('huaynaPicchu 未載入',e))
+   }
    high=8;break
  case 'petra':
    m.rotation.y=1.45;block(0,16,0,30,44,13,dark)
