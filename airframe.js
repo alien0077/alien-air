@@ -20,15 +20,18 @@ function patch(parent,mat,fn,cols,rows){
  return mesh(parent,g,mat)
 }
 export function flightWindows(jet,s,rings){
- const boeFrame=s.idx===3||s.idx===4||s.idx===6
+ const boeFrame=s.idx===3||s.idx===4||s.idx===5||s.idx===6
  const edge=finish(material(0x555e66,.28,.72),'steel'),glass=finish(material(boeFrame?0x1b3042:0x06101b,.07,.55),'glass')
  const l=s.length,r=s.width/2,wide=s.idx===7,high=s.idx===8,bus=s.idx<=2||high
+ // Boeing 787-10 Dreamliner uses 4 large clean panes on a sleek dolphin nose
  const contours=wide?[[.049,.069,0],[.061,.075,.47],[.081,.091,.69],[.107,.109,.81]]:
    high?[[.012,.028,0],[.027,.037,.74],[.044,.053,1.01],[.067,.068,1.15]]:
+   s.idx===5?[[.024,.056,0],[.042,.069,.68],[.078,.089,1.08]]:
    [[.02,.047,0],[.035,.056,.66],[.051,.068,.96],[.08,.083,1.12]]
  const gasket=material(boeFrame?0xdce2e8:s.idx===0||s.idx===2?0x080c12:bus?0x101c28:0x5a6369,.32,.25)
+ const panes=s.idx===5?2:3
  for(const side of [-1,1]){
-   for(let j=0;j<3;j++){
+   for(let j=0;j<panes;j++){
      function pane(u,v,h){
        const left=contours[j],right=contours[j+1]
        const lerp=(a,b,f)=>a+(b-a)*f
