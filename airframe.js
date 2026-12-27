@@ -20,12 +20,12 @@ function patch(parent,mat,fn,cols,rows){
  return mesh(parent,g,mat)
 }
 export function flightWindows(jet,s,rings){
- const edge=finish(material(0x555e66,.28,.72),'steel'),glass=finish(material(0x06101b,.07,.55),'glass')
+ const edge=finish(material(0x555e66,.28,.72),'steel'),glass=finish(material(s.idx===6?0x1b3042:0x06101b,.07,.55),'glass')
  const l=s.length,r=s.width/2,wide=s.idx===7,high=s.idx===8,bus=s.idx<=2||high
  const contours=wide?[[.049,.069,0],[.061,.075,.47],[.081,.091,.69],[.107,.109,.81]]:
    high?[[.012,.028,0],[.027,.037,.74],[.044,.053,1.01],[.067,.068,1.15]]:
    [[.02,.047,0],[.035,.056,.66],[.051,.068,.96],[.08,.083,1.12]]
- const gasket=material(s.idx===0||s.idx===2?0x080c12:bus?0x101c28:0x5a6369,.32,.25)
+ const gasket=material(s.idx===6?0xdce2e8:s.idx===0||s.idx===2?0x080c12:bus?0x101c28:0x5a6369,.32,.25)
  for(const side of [-1,1]){
    for(let j=0;j<3;j++){
      function pane(u,v,h){
@@ -38,7 +38,7 @@ export function flightWindows(jet,s,rings){
        return vec(side*(w+h)*Math.sin(a),y+(w+h)*Math.cos(a)*stretch,(t*.01-.5)*l-h*.42)
      }
      patch(jet,gasket,(u,v)=>pane(u,v,.015),8,5)
-     patch(jet,glass,(u,v)=>pane(.055+u*.89,.07+v*.86,.034),8,5)
+     patch(jet,glass,(u,v)=>pane(s.idx===6?.095+u*.81:.055+u*.89,s.idx===6?.115+v*.77:.07+v*.86,.034),8,5)
    }
    const probe=mesh(jet,new T.CylinderGeometry(.012,.032,.35,9),edge,side*r*.927,-.14*r,-.412*l)
    probe.rotation.x=-Math.PI/2;probe.rotation.z=side*.24

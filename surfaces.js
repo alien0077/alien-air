@@ -12,7 +12,7 @@ function add(parent,g,m,x=0,y=0,z=0){
 // Closed aerofoil sections swept around their own hinge lines.
 export function wingSet(jet,s,side,paints,moving){
  const {white,navy,panel,steel,dark}=paints,L=s.length,B=s.span/2,r=s.width/2
- const max=s.idx===3||s.idx===4,tip=s.idx===8?.79:s.idx===6||s.idx===5?.98:1.52
+ const max=s.idx===3||s.idx===4,tip=s.idx===8?.79:s.idx===6?1.68:s.idx===5?.98:1.52
  const sections=[[.05,-.33,-.16,.115],[.405,-.1,.01,.166],[.77,.31,.155,.225],[.944,.71,.224,.274],[.982,.83,.24,.277],[1,tip,.274,.302]]
  if(s.idx===7||s.idx===1||max)sections[5]=[.99,1.78,.265,.293]
  const point=(j,t,dh=0)=>{

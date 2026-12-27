@@ -100,7 +100,7 @@ export function makeJet(s){
    for(const station of (s.idx>=7?[data.station,.635]:[data.station])){
    const outer=station>.5
    const eng=new T.Group();jet.add(eng);eng.position.set(B*station*side,-r*(outer?.57:s.idx>=7?.87:1.01),(outer?.073:-.061)*L)
-   const e=body.radius
+   const e=body.radius*(s.idx===6?1.16:1)
    pylon(eng,e,steel)
    if(meshUrl('inlet')&&s.mode!=='tour')asset(eng,'inlet',0,0,0,e,68)
    shell(eng,[[-1.55,.93],[-1.1,1],[.3,.99],[.78,.89],[1,.82]].map(([z,x])=>[z*e,x*e]),navy)
@@ -114,6 +114,10 @@ export function makeJet(s){
    const disk=new T.Mesh(new T.CircleGeometry(.78,32),paint(0x394047))
    disk.rotation.y=Math.PI
    asset(fan,body.fan,0,0,-1.12*e,e,135,disk)
+   if(s.idx===6){
+     const spin=mesh(fan,new T.ConeGeometry(e*.16,e*.38,16),white,0,0,-1.36*e)
+     spin.rotation.x=-Math.PI/2
+   }
    for(const z of [-.94,.27,.706]){
      mesh(eng,new T.TorusGeometry((z>.5?.915:z>0?.992:1.002)*e,.007*e,5,56),steel,0,0,z*e)
    }
