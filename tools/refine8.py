@@ -139,15 +139,39 @@ for idx,z in enumerate(torso_z):
  torso_secs.append(make_sec())
 loft_sections('Carved lion body',torso_secs,72,'c8a472')
 
-# 3. Repair masonry courses flanking the lower sides of the body (characteristic lighter limestone blocks).
+# 3. Staggered 3D ashlar limestone repair masonry blocks along BOTH lower flanks (real stepped relief & tone variation).
+def shade_hex(base,factor):
+ r,g,b=bytes.fromhex(base)
+ return f"{max(0,min(255,int(r*factor))):02x}{max(0,min(255,int(g*factor))):02x}{max(0,min(255,int(b*factor))):02x}"
+import random
+rng=random.Random(2680)
 for side in (-1,1):
- for course,y0,h_c,len_z,x_off,col in [
-  (0,0.45,1.0,34.0,7.95,'d8be90'),
-  (1,1.45,0.95,31.5,7.62,'cfb280'),
-  (2,2.40,0.9,28.0,7.28,'d4b887'),
-  (3,3.25,0.82,22.0,7.02,'caa977'),
+ for course,y0,h_c,x_off,z_start,z_end in [
+  (0,0.42,0.92,8.18,-23.5,11.5),
+  (1,1.34,0.88,7.92,-22.0,10.5),
+  (2,2.22,0.82,7.62,-20.0,9.2),
+  (3,3.04,0.76,7.32,-16.5,7.5),
  ]:
-  block(f'Repair masonry {side} {course}',col,side*x_off,y0,-6.5,1.35,h_c,len_z,.09)
+  z=z_start+(course%2)*1.1
+  while z<z_end:
+   bl=rng.uniform(1.9,3.2)
+   if z+bl>z_end:bl=z_end-z
+   if bl<0.8:break
+   # Ground-contact AO darkening on lower courses + slight weathered block variation
+   ao=0.72+0.09*course+rng.uniform(-0.08,0.08)
+   col=shade_hex('dbc296',ao)
+   jit=rng.uniform(-0.14,0.14)
+   block('Repair block',col,side*(x_off+jit),y0,z+bl/2,1.15,h_c-0.06,bl-0.08,.07)
+   z+=bl
+
+# 3b. Subtle carved ground-contact apron blocks along the outer edges of the forepaws (breaks up straight CG lines)
+for side in (-1,1):
+ z=17.5
+ while z<35.0:
+  bl=rng.uniform(2.2,3.8)
+  col=shade_hex('cdb082',0.78+rng.uniform(-0.07,0.07))
+  block('Paw repair block',col,side*(7.65+rng.uniform(-.15,.15)),0.48,z+bl/2,1.1,0.92,bl-.09,.07)
+  z+=bl
 
 # 4. Folded hind haunches (left & right) + lion tail curled gracefully forward around the right haunch (+x).
 for side in (-1,1):
@@ -376,7 +400,18 @@ for name,parts in assets.items():
    for l in tri.loops:
     x,y,z=me.vertices[me.loops[l].vertex_index].co;a,b,c=normals[l].vector
     uv=me.uv_layers.active.data[l].uv
-    key=struct.pack('<3h3b3s2h',*[round(v*1000/scale) for v in (x,z,-y)],*[round(v*127) for v in (a,c,-b)],bytes.fromhex(col),round(uv.x*500),round(uv.y*500))
+    r0,g0,b0=bytes.fromhex(col)
+    if name=='limestone':
+     # Baked gentle vertical ambient occlusion (compensated for sRGB->linear vertex color decode).
+     up_ao=0.86+0.14*max(0.0,min(1.0,(b+0.55)/1.55))
+     ground_ao=0.82+0.18*max(0.0,min(1.0,(y+0.2)/3.5))
+     chin_ao=1.0-0.18*exp(-((y-11.2)/1.8)**2-((z-11.2)/2.6)**2)
+     bleach=1.0+0.12*max(0.0,min(1.0,(y-12.5)/6.5))*max(0.0,b)
+     k_ao=max(0.70,min(1.18,up_ao*ground_ao*chin_ao*bleach))
+     cbytes=bytes([max(0,min(255,int(r0*k_ao))),max(0,min(255,int(g0*k_ao))),max(0,min(255,int(b0*k_ao)))])
+    else:
+     cbytes=bytes.fromhex(col)
+    key=struct.pack('<3h3b3s2h',*[round(v*1000/scale) for v in (x,z,-y)],*[round(v*127) for v in (a,c,-b)],cbytes,round(uv.x*500),round(uv.y*500))
     ix.append(verts.setdefault(key,len(verts)))
  assert len(verts)<65536
  catalog[name]=[0,len(verts),len(ix),scale]

@@ -1,5 +1,6 @@
 // Local metres, Y up. Geometry is original, simplified for the simulator.
 import {finish} from './finish.js'
+import {pbrMaps} from './pbr.js'
 import * as T from 'three'
 import {bakeAirframe} from './batch.js'
 import {harbor} from './harbor-models.js'
@@ -91,13 +92,44 @@ export function model(id,near=true){
  }else antiquities(id,tools)
  const historic=['giza','khafre','menkaure','athens','angkor','henge','abusimbel'].includes(id)
  for(const [color,m] of paints){
-   if(id==='sphinx')finish(m,'monolith')
-   else if(historic)finish(m,'stone')
-   else if(id==='dubai')finish(m,color===0x6f939f?'glass':'steel')
+   if(id==='sphinx'){
+     const maps=pbrMaps('limestone',3)
+     m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.38;m.roughnessMap=maps.roughnessMap;m.roughness=.95;m.metalness=0
+     finish(m,'monolith')
+   }else if(historic){
+     const maps=pbrMaps('limestone',2)
+     m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.32;m.roughnessMap=maps.roughnessMap;m.roughness=.92;m.metalness=0
+     finish(m,'stone')
+   }else if(id==='dubai')finish(m,color===0x6f939f?'glass':'steel')
    else if(id==='paris')finish(m,'steel')
-   else if(id==='opera')finish(m,[0x274351,0x355563,0x193745,0x25414d,0x33464b].includes(color)?'glass':color===0xf7f1df?'tile':'stone')
-   else if(id==='bridge')finish(m,[0xa29077,0xc1b196].includes(color)?'stone':'steel')
-   else if(id==='liberty')finish(m,[0x699f8e,0x528b7b,0x88b6a0].includes(color)?'patina':color===0xb39b82?'stone':'paint')
+   else if(id==='opera'){
+     if([0x274351,0x355563,0x193745,0x25414d,0x33464b].includes(color))finish(m,'glass')
+     else if(color===0xf7f1df){
+       const maps=pbrMaps('ceramic',3)
+       m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.14;m.roughnessMap=maps.roughnessMap;m.roughness=.42;m.metalness=.06
+       finish(m,'tile')
+     }else{
+       const maps=pbrMaps('granite',2)
+       m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.28;m.roughnessMap=maps.roughnessMap;m.roughness=.86
+       finish(m,'stone')
+     }
+   }else if(id==='bridge'){
+     if([0xa29077,0xc1b196].includes(color)){
+       const maps=pbrMaps('granite',3)
+       m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.34;m.roughnessMap=maps.roughnessMap;m.roughness=.88
+       finish(m,'stone')
+     }else finish(m,'steel')
+   }else if(id==='liberty'){
+     if([0x699f8e,0x528b7b,0x88b6a0].includes(color)){
+       const maps=pbrMaps('copper',2)
+       m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.26;m.roughnessMap=maps.roughnessMap;m.roughness=.62;m.metalness=.36
+       finish(m,'patina')
+     }else if(color===0xb39b82){
+       const maps=pbrMaps('granite',2)
+       m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.32;m.roughnessMap=maps.roughnessMap;m.roughness=.88
+       finish(m,'stone')
+     }else finish(m,'paint')
+   }
  }
  bakeAirframe(root,[])
  root.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=near})
@@ -117,7 +149,9 @@ export function installSights(group,key,height,prepareModel){
        prepareModel('limestone')?.then(geo=>{
          if(group.userData.closed)return
          close.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});close.clear()
-         const sculpture=new T.Mesh(geo,finish(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88,metalness:.02}),'monolith'))
+         const maps=pbrMaps('limestone',0.28)
+         const mat=finish(new T.MeshStandardMaterial({color:0xfff6e5,bumpMap:maps.bumpMap,bumpScale:.48,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.92,metalness:0}),'monolith')
+         const sculpture=new T.Mesh(geo,mat)
          sculpture.castShadow=sculpture.receiveShadow=true
          close.add(sculpture);group.userData.version++
        }).catch(e=>console.warn('石雕模型未載入',e))

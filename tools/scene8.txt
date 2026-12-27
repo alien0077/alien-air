@@ -73,7 +73,7 @@ window.charterStage=async stop=>{
  stations.draw();guidance(s);stamp=''
  return [s.ops.phase,s.ops.b.stand,s.ops.r.total-s.ops.r.at,s.spd,s.score]
 }
-window.hasCarving=()=>w.group.userData.landmarks.find(m=>m.id==='sphinx').lod.levels[0].object.children.some(m=>m.geometry?.index.count===15050*3)
+window.hasCarving=()=>w.group.userData.landmarks.find(m=>m.id==='sphinx').lod.levels[0].object.children.some(m=>m.geometry?.index.count===24066*3)
 // Exercise every livery from both sides without touching flight parameters.
 window.brandScene=async(idx,side)=>{
  const field=ports.find(p=>p[0]==='tpe')
