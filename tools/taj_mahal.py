@@ -113,10 +113,21 @@ for side in range(4):
  block('Pishtaq frame',white,px,25.6,pz,22.0 if side%2==0 else 2.2,37.0,2.2 if side%2==0 else 22.0,.15)
  # Deep recessed vaulted iwan cavity projecting cleanly on facade face
  ix,iz=rot(0,30.65)
- block('Iwan recess',recess,ix,22.2,iz,15.2 if side%2==0 else 0.9,25.0,0.9 if side%2==0 else 15.2,.1)
+ block('Iwan recess',recess,ix,20.2,iz,15.2 if side%2==0 else 0.9,21.0,0.9 if side%2==0 else 15.2,.1)
+ # Pointed Mughal arched iwan top crown (authentic silhouette from photo!)
+ def arch_cap(w,h,y0,z_off,col):
+  pts=[(-w/2,y0),(-w*0.36,y0+h*0.48),(0,y0+h),(w*0.36,y0+h*0.48),(w/2,y0)]
+  n=len(pts)
+  vs=[(*rot(lx,z_off-0.45),ly) for lx,ly in pts]+[(*rot(lx,z_off+0.45),ly) for lx,ly in pts]
+  # Convert (x,z,y) -> (x,y,z) expected by add_part
+  vs=[(vx,vy,vz) for vx,vz,vy in vs]
+  fs=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]
+  add_part('Mughal arch',col,vs,fs,False)
+ arch_cap(15.2,9.2,30.4,30.65,recess)
  # Inner dark arched doorway
  dx,dz=rot(0,30.95)
- block('Main doorway',shade,dx,15.5,dz,7.2 if side%2==0 else 0.7,12.2,0.7 if side%2==0 else 7.2,.05)
+ block('Main doorway',shade,dx,14.8,dz,7.2 if side%2==0 else 0.7,10.6,0.7 if side%2==0 else 7.2,.05)
+ arch_cap(7.2,4.4,19.8,30.95,shade)
  # Flanking twin-story arched window niches (left & right of pishtaq)
  for s in (-1,1):
   for ny in (14.8,26.8):

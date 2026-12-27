@@ -90,12 +90,13 @@ for tri in me.loop_triangles:
   uvc=me.uv_layers.active.data[l].uv
   up=max(0.0,min(1.0,c)) # Blender Z normal = game Y up
   alt=max(0.0,min(1.0,(z+5.0)/160.0))
-  # Sunlit moss-green ledges vs dark craggy granite cliffs!
-  moss=smoothstep(0.46,0.78,up)
-  sun_crest=smoothstep(0.65,1.0,alt)*0.22
-  r=int(lerp(88,112,moss)*(0.86+sun_crest))
-  g=int(lerp(82,148,moss)*(0.86+sun_crest))
-  bl=int(lerp(66,54,moss)*(0.86+sun_crest*0.4))
+  # Vibrant sunlit emerald moss & golden-granite Andean cliff colors matching user reference photo
+  moss=smoothstep(0.28,0.68,up)
+  sun_side=smoothstep(-40.0,45.0,x)*0.22
+  sun_crest=smoothstep(0.55,1.0,alt)*0.24
+  r=int(lerp(96,118,moss)*(0.88+sun_side+sun_crest))
+  g=int(lerp(88,162,moss)*(0.88+sun_side*0.7+sun_crest))
+  bl=int(lerp(62,48,moss)*(0.82+sun_crest*0.3))
   cbytes=bytes([max(0,min(255,r)),max(0,min(255,g)),max(0,min(255,bl))])
   key=struct.pack('<3h3b3s2h',*[round(v*1000/scale) for v in (x,z,-y)],*[round(v*127) for v in (a,c,-b)],cbytes,round(uvc.x*500),round(uvc.y*500))
   ix.append(verts.setdefault(key,len(verts)))
