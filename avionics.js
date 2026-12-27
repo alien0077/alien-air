@@ -29,12 +29,12 @@ export function drawFMA(c,s,prof,txt,line){
    const lat=s.ap?(s.app?'LOC':s.lnav?'NAV':'HDG'):' '
    const app=s.app?'CAT 3':' '
    const ap=s.ap?'AP 1':s.fd?'1 FD 2':' '
-   txt(c,thr,54,23,14,s.at?'#62ffa7':'#fff')
-   txt(c,vert,162,23,14,'#62ffa7')
-   txt(c,lat,270,23,14,'#62ffa7')
-   txt(c,app,378,23,13,'#5fe8ff')
-   txt(c,ap,486,16,13,'#fff')
-   if(s.at)txt(c,'A/THR',486,33,12,'#5fe8ff')
+   txt(c,thr,54,23,11,s.at?'#62ffa7':'#fff')
+   txt(c,vert,162,23,13,'#62ffa7')
+   txt(c,lat,270,23,13,'#62ffa7')
+   txt(c,app,378,23,12,'#5fe8ff')
+   txt(c,ap,486,16,12,'#fff')
+   if(s.at)txt(c,'A/THR',486,33,11,'#5fe8ff')
  }else{
    // Authentic Boeing 3-column unboxed FMA with active green / armed white modes
    line(c,178,6,178,40,'#4f6678',1.2)

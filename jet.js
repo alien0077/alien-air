@@ -118,18 +118,35 @@ export function makeJet(s){
      mesh(eng,new T.TorusGeometry((z>.5?.915:z>0?.992:1.002)*e,.007*e,5,56),steel,0,0,z*e)
    }
    const cone=mesh(eng,new T.TorusGeometry(.785*e,.015*e,6,64),steel,0,0,-1.48*e)
-   if(s.idx===5||s.idx===3||s.idx===4){
-     const trim=[]
-     for(let k=0;k<18;k++){
-     const p=(a,z,b)=>[Math.sin(a)*e*b,Math.cos(a)*e*b,z*e],a=k*Math.PI/9
-       trim.push(...p(a,1,.82),...p(a+.175,1.22,.761),...p(a+.35,1,.82))
+   if(s.idx>=3&&s.idx<=6){
+     if(meshUrl('chevronNozzle')&&s.mode!=='tour')asset(eng,'chevronNozzle',0,0,0,e,95)
+     else{
+       const trim=[]
+       for(let k=0;k<18;k++){
+       const p=(a,z,b)=>[Math.sin(a)*e*b,Math.cos(a)*e*b,z*e],a=k*Math.PI/9
+         trim.push(...p(a,1,.82),...p(a+.175,1.22,.761),...p(a+.35,1,.82))
+       }
+       const g=new T.BufferGeometry()
+       g.setAttribute('position',new T.Float32BufferAttribute(trim,3));g.computeVertexNormals();mesh(eng,g,navy)
      }
-     const g=new T.BufferGeometry()
-     g.setAttribute('position',new T.Float32BufferAttribute(trim,3));g.computeVertexNormals();mesh(eng,g,navy)
    }
+   }
+   // Signature Boeing 777-9 folding wingtip hinge fairing pod at ~89% span
+   if(s.idx===6){
+     const pod=mesh(jet,new T.CapsuleGeometry(.22,2.2,6,12),panel,side*B*.89,r*.36,.19*L)
+     pod.rotation.x=Math.PI/2
    }
    const light=mesh(jet,new T.SphereGeometry(.16),new T.MeshBasicMaterial({color:side>0?0x00ff9e:0xff3024}),...lightPos.toArray())
    lights.push(light)
+ }
+ // Blender sculpted SATCOM radome pod atop the crown
+ if(meshUrl('satcomPod')&&s.mode!=='tour'){
+   asset(jet,'satcomPod',0,r*(s.idx===8?1.51:1)-.06,L*.106,r*.34,160)
+ }
+ // Signature Airbus A321XLR Rear Center Tank (RCT) flush ventral belly fairing
+ if(s.idx===1){
+   const rct=mesh(jet,new T.BoxGeometry(r*1.56,r*.24,L*.16),panel,0,-r*.92,L*.08)
+   rct.scale.set(1,1,1)
  }
  bogies(jet,s,{steel,tyre,dark,white},moving)
  const beacon=mesh(jet,new T.SphereGeometry(.23),new T.MeshBasicMaterial({color:0xff2d13}),0,r*(s.idx===8?1.55:1.04),.03*L)

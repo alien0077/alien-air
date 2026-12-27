@@ -95,3 +95,13 @@ window.reviewSite=async(dest,sightId)=>{
  await w.group.userData.ready
  return dest
 }
+window.fleetView=async(idx,mode='ext')=>{
+ const field=ports.find(p=>p[0]==='tpe')
+ await regionAssets('tpe')
+ load(field,idx,'takeoff',false)
+ if(mode==='cockpit'){camera(1)}
+ else{camera(3);yaw=2.24;tilt=.14;zoom=.92}
+ paused=true;stamp=''
+ await w.group.userData.ready
+ return s.model
+}
