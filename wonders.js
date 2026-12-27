@@ -120,28 +120,68 @@ export function monument(parent,key,h,study=false,prepareModel=null){
    }
    high=16;break
  case 'inca':
-   const lawn=new T.MeshStandardMaterial({color:0x608a38,roughness:.94,metalness:0})
-   const incaStone=finish(new T.MeshStandardMaterial({color:0xb5b0a2,roughness:.88,metalness:0}),'stone')
-   // Emerald green central Main Plaza hugging the mountain saddle
-   for(let j=0;j<5;j++){
-     const pz=-20+j*14,py=h(-8,pz)-m.position.y
-     box(m,lawn,-8,py+0.1,pz,26,1.2,16)
-   }
-   // Grounded thick dry-stone granite agricultural terraces with green turf tops
-   for(let i=-5;i<4;i++)for(let j=0;j<7;j++){
-     const x=i*5.8+Math.cos(j*.38)*3.8-30,z=13*j-42
-     const y=h(x,z)-m.position.y
-     box(m,incaStone,x,y-2.0,z,2.0,6.0,13.6)
-     box(m,lawn,x-2.8,y+0.85,z,5.6,0.55,13.4)
-   }
-   // Iconic gabled Inca granite stone houses flanking the plaza
-   for(const [hx,hz] of [[12,-30],[14,-14],[16,4],[14,20],[-34,-18],[-36,2]]){
+   const lawn=new T.MeshStandardMaterial({color:0x628c36,roughness:.94,metalness:0})
+   const incaStone=finish(new T.MeshStandardMaterial({color:0xc2baa9,roughness:.88,metalness:0}),'stone')
+   const incaDark=finish(new T.MeshStandardMaterial({color:0x8c8474,roughness:.92,metalness:0}),'stone')
+   let seed=4217
+   const rng=()=>((seed=seed*16807%2147483647)/2147483647)
+   // Authentic roofless dry-stone Inca house enclosure (4 perimeter walls + optional triangular gable ends)
+   const incaHouse=(hx,hz,w,l,wallH,rotY,gabled)=>{
      const hy=h(hx,hz)-m.position.y
-     box(m,incaStone,hx,hy+1.8,hz,6.5,4.2,10.5)
-     const roof=mesh(m,new T.ConeGeometry(4.8,3.6,4),incaStone,hx,hy+5.4,hz)
-     roof.rotation.y=Math.PI/4;roof.scale.set(0.95,1.0,1.55)
+     const g=new T.Group()
+     g.position.set(hx,hy,hz);g.rotation.y=rotY
+     const t=0.58
+     box(g,incaStone,0,wallH/2,-l/2,w,wallH,t)
+     box(g,incaStone,0,wallH/2,l/2,w,wallH,t)
+     box(g,incaStone,-w/2,wallH/2,0,t,wallH,l)
+     box(g,incaStone,w/2,wallH/2,0,t,wallH,l)
+     // Interior shadow floor
+     box(g,incaDark,0,0.18,0,w-t,0.38,l-t)
+     // Authentic pointed stone gable walls on ends (iconic Machu Picchu look!)
+     if(gabled){
+       for(const s of [-1,1]){
+         const gb=mesh(g,new T.ConeGeometry(w*0.56,wallH*0.85,4),incaStone,0,wallH+wallH*0.36,s*(l/2))
+         gb.rotation.y=Math.PI/4;gb.scale.set(1.0,1.0,0.18)
+       }
+     }
+     m.add(g)
    }
-   // Iconic Huayna Picchu & Huchuy Picchu twin granite peaks rising behind the citadel
+   // Stepped emerald-green central Main Plaza running down the saddle
+   for(let j=0;j<7;j++){
+     const pz=-68+j*15,py=h(-4,pz)-m.position.y
+     box(m,lawn,-4,py+0.15,pz,26,1.8,17)
+   }
+   // ZONE 1 (West / left foreground): DENSE cluster of ~42 packed Inca stone houses & stepped terraces
+   for(let row=0;row<7;row++){
+     for(let col=0;col<6;col++){
+       const hx=-58+col*7.2+(row%2)*1.6+rng()*1.2
+       const hz=-28+row*10.4+rng()*1.4
+       if(hx>-20)continue
+       const w=4.6+rng()*2.1,l=6.8+rng()*2.6,wh=2.6+rng()*1.6
+       incaHouse(hx,hz,w,l,wh,-0.12+(rng()-0.5)*0.12,(row+col)%3!==0)
+     }
+   }
+   // Stepped agricultural green terraces flanking lower western slope
+   for(let i=0;i<5;i++)for(let j=0;j<6;j++){
+     const tx=-78+i*5.2,tz=-24+j*12
+     const ty=h(tx,tz)-m.position.y
+     box(m,incaStone,tx,ty-1.8,tz,1.6,5.2,12.4)
+     box(m,lawn,tx-2.3,ty+0.65,tz,4.8,0.5,12.2)
+   }
+   // ZONE 2 (East / right middle ground & north end): DENSE cluster of ~44 packed Inca stone houses
+   for(let row=0;row<8;row++){
+     for(let col=0;col<6;col++){
+       const hx=11+col*7.0+(row%2)*1.5+rng()*1.2
+       const hz=-68+row*11.2+rng()*1.5
+       const w=4.5+rng()*2.2,l=6.6+rng()*2.9,wh=2.5+rng()*1.7
+       incaHouse(hx,hz,w,l,wh,0.08+(rng()-0.5)*0.14,(row+col)%2===0)
+     }
+   }
+   // North-end plaza buildings framing the foot of Huayna Picchu
+   for(let col=0;col<5;col++){
+     incaHouse(-16+col*7.8,-82+(col%2)*4,5.4,7.8,3.2,0.05,col%2===0)
+   }
+   // Iconic Huayna Picchu & Huchuy Picchu twin granite peaks rising behind the citadel (ZONE 3)
    if(!study&&prepareModel){
      prepareModel('huaynaPicchu')?.then(geo=>{
        if(parent.userData.closed)return
