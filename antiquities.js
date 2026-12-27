@@ -89,21 +89,35 @@ export function antiquities(id,{near,box,oval,shaft,beam}){
    }
    if(near)for(let i=-11;i<=11;i++)oval(0xad845e,i*1.7,29,2,.65,1.6,.6)
  }else if(id==='angkor'){
+   // Authentic weathered dark moss-grey Khmer sandstone (replaces bright yellow cake)
+   const khmer=0x6f6c61,moss=0x55594c,shade=0x34342e,cause=0x7c7669
+   // Outer gallery base & grand west sandstone causeway
+   box(cause,0,1.2,118,14,2.8,74)
    for(let j=0;j<3;j++){
-     const r=95-j*33,y=j*6
-     box(stone,0,y+2,0,r*2,5,r*2)
+     const r=92-j*31,y=j*6.2
+     box(j===2?khmer:moss,0,y+2.5,0,r*2,5.4,r*2)
      for(const d of [-1,1]){
-       box(shadow,d*r,y+7,0,5,7,r*2);box(shadow,0,y+7,d*r,r*2,7,5)
-       box(stone,0,y+11,d*r,r*2,2,7);box(stone,d*r,y+11,0,7,2,r*2)
+       box(shade,d*r,y+6.8,0,5.2,6.8,r*2-4);box(shade,0,y+6.8,d*r,r*2-4,6.8,5.2)
+       box(khmer,0,y+10.5,d*r,r*2+1,1.9,7.6);box(khmer,d*r,y+10.5,0,7.6,1.9,r*2+1)
+     }
+     // Cruciform gallery entrance pavilions (gopuras)
+     for(const d of [-1,1]){
+       box(khmer,d*r,y+9.5,0,12,12,16)
+       box(khmer,0,y+9.5,d*r,16,12,12)
      }
    }
+   // Iconic 5 curved stepped lotus-bud prang towers (quincunx layout)
    for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1],[0,0]]){
-     const x=a*28,z=b*28,h=a?30:49
-     box(shadow,x,22,z,15,12,15)
-     for(let i=0;i<12;i++){
-       const r=10*(1-(i/12)**1.5)
-       shaft(i%2?0x907050:0xa28860,x,28+i*(h-11)/12,z,r,r*.8,(h-11)/12+.1,12)
+     const x=a*29,z=b*29,h=a?34:54
+     box(shade,x,22,z,14,10,14)
+     box(khmer,x,27.5,z,16,2.2,16)
+     for(let i=0;i<16;i++){
+       const t=i/15
+       // Curved lotus-bud taper: swells slightly then pinches gracefully to pointed spire
+       const r=10.2*(1-t*0.86)*(0.88+0.20*Math.sin(t*Math.PI*1.15))
+       shaft(i%2?0x636156:0x767264,x,28.5+i*(h-10)/16,z,r,r*.9,(h-10)/16+.18,8)
      }
+     shaft(0x4f4e45,x,28.5+h-9,z,1.1,.18,5.5,8)
    }
  }
 }

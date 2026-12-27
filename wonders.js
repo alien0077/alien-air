@@ -1,11 +1,25 @@
 import concrete from './assets/materials/concrete.jpg'
 import {batchBoxes} from './airside.js'
 import {finish} from './finish.js'
+import {pbrMaps} from './pbr.js'
 import * as T from 'three'
 import {box,mesh} from './jet.js'
-export function monument(parent,key,h,study=false){
+export function monument(parent,key,h,study=false,prepareModel=null){
  const m=new T.Group()
  parent.add(m);m.position.y=h(0,0)
+ if(!study&&prepareModel&&(key==='petra'||key==='rio')){
+   const assetName=key==='petra'?'petraTreasury':'christRio'
+   if(key==='petra')m.rotation.y=1.45
+   prepareModel(assetName)?.then(geo=>{
+     if(parent.userData.closed)return
+     m.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});m.clear()
+     const maps=pbrMaps('limestone',key==='petra'?0.3:0.35)
+     const mat=finish(new T.MeshStandardMaterial({color:0xffffff,bumpMap:maps.bumpMap,bumpScale:key==='petra'?.46:.28,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.9,metalness:0}),'monolith')
+     const obj=new T.Mesh(geo,mat)
+     obj.castShadow=obj.receiveShadow=true
+     m.add(obj);parent.userData.version++
+   }).catch(e=>console.warn(assetName+' 未載入',e))
+ }
  const style=key==='taj'?'marble':['petra','rio'].includes(key)?'monolith':'stone'
  const stone=finish(new T.MeshStandardMaterial({color:['petra','maya'].includes(key)?0xdca87c:key==='taj'?0xf2ece0:0xe6dfd0,roughness:key==='taj'?.34:.86,metalness:key==='taj'?.04:0}),style)
  const dark=finish(new T.MeshStandardMaterial({color:key==='petra'?0x73493a:0x624f42,roughness:.92,metalness:0}),key==='petra'?'monolith':'stone')
@@ -64,7 +78,10 @@ export function monument(parent,key,h,study=false){
      arch(Math.sin(a)*29.6,32,Math.cos(a)*29.6,7,a)
    }
    block(0,23,0,58,31,58)
-   mesh(m,new T.SphereGeometry(17,24,18),stone,0,49,0);tower(0,0,6,64,11,.1)
+   // Authentic curved Makrana marble onion dome (pinched drum -> bulbous swell -> pointed lotus finial)
+   const onionPts=[[12.5,0],[12.8,5],[15.2,11],[16.8,17],[15.6,23],[12.2,29],[6.8,34],[2.4,38],[0.4,41],[0.01,46]].map(([r,y])=>new T.Vector2(r,y))
+   const onion=new T.LatheGeometry(onionPts,32)
+   mesh(m,onion,stone,0,38,0)
    for(let x of [-44,44])for(let z of [-44,44]){
      for(let j=0;j<3;j++)tower(x,z,3.34,20+13*j,1.15)
      tower(x,z,3,9,42,2);tower(x,z,3,49,6,.25)
@@ -102,9 +119,13 @@ export function monument(parent,key,h,study=false){
    }
    high=16;break
  case 'inca':
-   for(let i=-8;i<8;i++)for(let j=0;j<8;j++){
-     const x=i*4+Math.cos(j*.46)*5-36,z=12*j-50
-     block(x,h(x,z)-m.position.y-1,z,.9,4,12.6)
+   const lawn=new T.MeshStandardMaterial({color:0x4b6e3c,roughness:.95,metalness:0})
+   for(let i=-7;i<7;i++)for(let j=0;j<8;j++){
+     const x=i*5.2+Math.cos(j*.42)*4.5-36,z=12*j-48
+     const y=h(x,z)-m.position.y
+     // Dry-stone granite retaining wall capped with bright green Andean grass terrace
+     block(x,y-0.8,z,1.1,3.6,12.2)
+     block(x-2.3,y+0.85,z,4.8,0.48,12.0,lawn)
    }
    high=7;break
  case 'petra':

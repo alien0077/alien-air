@@ -256,7 +256,7 @@ export function makeWorld(row){
  }
  geo.computeVertexNormals()
  terrainPatches(group,geo,resolution,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:landFrag,side:T.DoubleSide}))
- const mark=towerTop??installSights(group,key,height,prepareModel)??monument(group,key,height)
+ const mark=towerTop??installSights(group,key,height,prepareModel)??monument(group,key,height,false,prepareModel)
  if(group.userData.landmarks){
    const ground=new T.Group(),mat=new T.ShadowMaterial({opacity:.44,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})
    for(const o of group.children){

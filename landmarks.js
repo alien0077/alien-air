@@ -158,6 +158,15 @@ export function installSights(group,key,height,prepareModel){
          close.add(sculpture);group.userData.version++
        }).catch(e=>console.warn('石雕模型未載入',e))
      }
+   }else if(m.id==='abusimbel'&&prepareModel){
+     prepareModel('abuSimbel')?.then(geo=>{
+       if(group.userData.closed)return
+       close.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});close.clear()
+       const maps=pbrMaps('limestone',0.32)
+       const temple=new T.Mesh(geo,finish(new T.MeshStandardMaterial({color:0xfff2dc,bumpMap:maps.bumpMap,bumpScale:.42,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.92,metalness:0}),'monolith'))
+       temple.castShadow=temple.receiveShadow=true
+       close.add(temple);group.userData.version++
+     }).catch(e=>console.warn('阿布辛貝模型未載入',e))
    }else if(m.id==='liberty'&&prepareModel){
      prepareModel('libertyHead')?.then(geo=>{
        if(group.userData.closed)return
