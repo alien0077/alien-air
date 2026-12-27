@@ -20,7 +20,7 @@ function patch(parent,mat,fn,cols,rows){
  return mesh(parent,g,mat)
 }
 export function flightWindows(jet,s,rings){
- const boeFrame=s.idx===3||s.idx===4||s.idx===5||s.idx===6
+ const boeFrame=s.idx>=3&&s.idx<=7
  const edge=finish(material(0x555e66,.28,.72),'steel'),glass=finish(material(boeFrame?0x1b3042:0x06101b,.07,.55),'glass')
  const l=s.length,r=s.width/2,wide=s.idx===7,high=s.idx===8,bus=s.idx<=2||high
  // Boeing 787-10 Dreamliner uses 4 large clean panes on a sleek dolphin nose
