@@ -1,0 +1,122 @@
+import concrete from './assets/materials/concrete.jpg'
+import {batchBoxes} from './airside.js'
+import {finish} from './finish.js'
+import * as T from 'three'
+import {box,mesh} from './jet.js'
+export function monument(parent,key,h,study=false){
+ const m=new T.Group()
+ parent.add(m);m.position.y=h(0,0)
+ const style=key==='taj'?'marble':['petra','rio'].includes(key)?'monolith':'stone'
+ const stone=finish(new T.MeshStandardMaterial({color:['petra','maya'].includes(key)?0xdca87c:key==='taj'?0xf2ece0:0xe6dfd0,roughness:key==='taj'?.34:.86,metalness:key==='taj'?.04:0}),style)
+ const dark=finish(new T.MeshStandardMaterial({color:key==='petra'?0x73493a:0x624f42,roughness:.92,metalness:0}),key==='petra'?'monolith':'stone')
+ const block=(x,y,z,w,a,l,material=stone)=>box(m,material,x,y,z,w,a,l)
+ const tower=(x,z,r,y,t,r2=r)=>mesh(m,new T.CylinderGeometry(r2,r,t,24),stone,x,y+t/2,z)
+ if(!study&&['rio','rome','taj','maya','wall','inca','petra'].includes(key)){
+   const tex=new T.TextureLoader().load(concrete,()=>parent.userData.version++)
+   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(3,2)
+   stone.map=tex;stone.color.multiplyScalar(1.28)
+ }
+ const arch=(x,y,z,r,angle=0)=>{
+   const arc=mesh(m,new T.TorusGeometry(r,.56,5,12,Math.PI),stone,x,y,z);arc.rotation.y=angle
+ }
+ let high=0
+ switch(key){
+ case 'rio':
+   if(study)tower(0,0,9,-2,5,6)
+   else tower(0,0,15,-44,47,6)
+   block(0,3,0,13,2,12);block(0,5.6,0,10,5,9);block(0,8,0,11,.6,10)
+   tower(0,0,4.3,8,22,2.9)
+   for(const j of [-1,1]){
+     const sleeve=mesh(m,new T.CylinderGeometry(1.16,3.25,12,16),stone,j*7.3,29,0)
+     sleeve.rotation.z=-1.47*j;sleeve.scale.z=.62
+     mesh(m,new T.SphereGeometry(1.1),stone,j*13.2,29.65,0).scale.set(1.53,.57,.6)
+   }
+   for(let j=-4;j<=4;j++)tower(.74*j,Math.sqrt(16-(.74*j)**2)-.15,.39,8,16,.1)
+   tower(0,0,2.8,29,4,1.55)
+   for(let i=-3;i<=3;i++)for(const side of [-1,1]){
+     const fold=mesh(m,new T.CylinderGeometry(.16,.35,9,8),stone,side*6,29+i*.34,1.49-Math.abs(i)*.13)
+     fold.rotation.z=side*1.53
+   }
+   block(0,34.3,1.86,.53,1.26,.4)
+   mesh(m,new T.SphereGeometry(1.93),stone,0,34.6,0).scale.y=1.37;high=38;break
+ case 'rome':
+   m.scale.z=.83
+   for(let i=0;i<64;i++){
+     const a=i*Math.PI/32
+     for(let j=0;j<(i<34?4:3);j++){
+       block(Math.sin(a)*89,6+j*12,Math.cos(a)*89,4,12,9).rotation.y=a
+       block(Math.sin(a)*89,11+j*12,Math.cos(a)*89,10,3.5,9).rotation.y=a
+       const b=a+Math.PI/64
+       arch(Math.sin(b)*93,7+j*12,Math.cos(b)*93,2.46,b)
+       if(j===0)block(Math.sin(a)*73,8,Math.cos(a)*73,8,16,21).rotation.y=a
+     }
+   }
+   high=48;break
+ case 'taj':
+   block(0,4,0,102,10,102)
+   for(let j=0;j<4;j++)block(0,8+j*.28,0,105-j*.6,.31,105-j*.6)
+   for(let j=0;j<4;j++){
+     const a=j*Math.PI/2
+     for(let k=-7;k<=7;k++){
+       block(31*Math.sin(a)+k*3.9*Math.cos(a),39,31*Math.cos(a)-k*3.9*Math.sin(a),.46,3,.46)
+     }
+     block(Math.sin(a)*29,22,Math.cos(a)*29,14,20,1,dark).rotation.y=a
+     arch(Math.sin(a)*29.6,32,Math.cos(a)*29.6,7,a)
+   }
+   block(0,23,0,58,31,58)
+   mesh(m,new T.SphereGeometry(17,24,18),stone,0,49,0);tower(0,0,6,64,11,.1)
+   for(let x of [-44,44])for(let z of [-44,44]){
+     for(let j=0;j<3;j++)tower(x,z,3.34,20+13*j,1.15)
+     tower(x,z,3,9,42,2);tower(x,z,3,49,6,.25)
+     tower(x/2,z/2,5,37,12,1)
+     block(x/2,24,29,7,17,1,dark)
+   }
+   for(const sign of [-1,1])for(const x of [-18,-10,10,18]){
+     for(const y of [16,28]){
+       block(x,y,sign*29,4,7,1,dark);arch(x,y+3.5,sign*29.7,2.3)
+     }
+   }
+   high=75;break
+ case 'maya':
+   for(let i=0;i<9;i++)block(0,i*2.8,0,56-i*4.7,4,56-i*4.7)
+   block(0,28,0,11,7,11);block(0,28,5.6,3,5,.5,dark)
+   for(let i=0;i<4;i++){
+     const a=i*Math.PI/2
+     const ramp=block(Math.sin(a)*19.5,11.7,Math.cos(a)*19.5,8,.69,33.5)
+     ramp.rotation.order='YXZ';ramp.rotation.y=a;ramp.rotation.x=.82
+     for(let j=0;j<78;j++){
+       const d=31-j*.296
+       block(Math.sin(a)*d,j*.31+.35,Math.cos(a)*d,6.4,.46,.43).rotation.y=a
+     }
+   }
+   high=32;break
+ case 'wall':
+   for(let i=study?-16:-55;i<=(study?16:55);i++){
+     const x=i*29,z=110*Math.sin(i*.155),y=h(x,z)-m.position.y
+     block(x,y-4,z,37,23,7).rotation.y=-Math.atan(.58*Math.cos(i*.155))
+     for(let j=-3;j<=3;j++)for(const sign of [-1,1])block(x+j*4,y+8.2,z+sign*2.9+j*2.35*Math.cos(i*.155),2.12,1.75,1)
+     if(i%7===0){
+       block(x,y+6,z,15,17,15)
+       for(let j=-1;j<=1;j++)for(const side of [-1,1])block(x+j*4,y+11,z+7.52*side,1.7,2.7,.22,dark)
+     }
+   }
+   high=16;break
+ case 'inca':
+   for(let i=-8;i<8;i++)for(let j=0;j<8;j++){
+     const x=i*4+Math.cos(j*.46)*5-36,z=12*j-50
+     block(x,h(x,z)-m.position.y-1,z,.9,4,12.6)
+   }
+   high=7;break
+ case 'petra':
+   m.rotation.y=1.45;block(0,16,0,30,44,13,dark)
+   for(let j=0;j<2;j++){
+     for(let x=-13;x<=13;x+=5.2)tower(x,8,1.5,17*j,16)
+     block(0,16+17*j,8,33,3,6)
+   }
+   for(let x=-13;x<=13;x+=5.2)for(const y of [1,15,18,32])tower(x,8,1.94,y,.82)
+   block(0,7,6.7,5.6,12,1,dark);tower(0,9,4.4,19,14,3)
+   tower(0,7,6,33,6,1);high=40;break
+ }
+ batchBoxes(m)
+ return m.position.y+high
+}

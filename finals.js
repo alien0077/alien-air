@@ -1,0 +1,11 @@
+import tpe from './assets/city/tpe-path.jpg'
+import sfo from './assets/city/sfo-path.jpg'
+import lax from './assets/city/lax-path.jpg'
+import lhr from './assets/city/lhr-path.jpg'
+import syd from './assets/city/syd-path.jpg'
+import sin from './assets/city/sin-path.jpg'
+import nrt from './assets/city/nrt-path.jpg'
+import fuk from './assets/city/fuk-path.jpg'
+import kix from './assets/city/kix-path.jpg'
+import khh from './assets/city/khh-path.jpg'
+export const finals={tpe:[tpe,[719.57543252761, -8051.183248885338, 6639.05709346502]],sfo:[sfo,[3116.5947900058977, -77.10463671038195, 5806.223154149012]],lax:[lax,[3503.1515372648496, -4720.036933945082, 6081.109553485677]],lhr:[lhr,[4133.920595797195, -1933.3510757368144, 4565.106914606889]],syd:[syd,[-4028.160744928041, -8577.39646646796, 6081.682857947924]],sin:[sin,[-6040.255796368324, 1173.8760158545867, 7327.772578266946]],nrt:[nrt,[-6575.053565783632, -8794.402747951803, 5946.805859707896]],fuk:[fuk,[-5302.567069176363, -8075.70524781723, 6105.318598943071]],kix:[kix,[-6922.761597606235, 156.1848078105272, 6046.614188838358]],khh:[khh,[-10491.335487972387, -4055.0234461311334, 6767.997542053083]]}

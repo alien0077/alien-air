@@ -1,0 +1,49 @@
+import {parkingCue} from './docking.js'
+import {instruction} from './ops.js'
+import {chooseDiversion} from './weather.js'
+import {confirmPM} from './pm.js'
+window.arrival=async (stop,route=5)=>{
+ if(stop==='final'){
+   if(document.querySelector('#pilots'))document.querySelector('#pilots').hidden=true
+   fullFlight(briefing(5,route,route===5?5:0,237,6000),'09:00')
+   paused=true
+ }
+ const u={pitch:0,yaw:0,roll:0},o=s.ops
+ const match=()=>({
+   final:s.mode==='land'&&s.agl<120&&!s.touch,
+   contact:!!s.touch,
+   rollout:!!s.touch&&s.v<39,
+   inbound:o.phase==='inbound'&&o.r.at>o.r.total*.52,
+   docking:o.phase==='inbound'&&o.r.total-o.r.at<18,
+   park:o.phase==='park'
+ })[stop]
+ for(let i=0;i<360000&&!s.end&&!match();i++){
+   if(o.read)o.checked=true
+   if(o.pin&&o.elapsed>=4)o.pin=false
+   if(response(s))confirmPM(s,false)
+   if(o.phase!=='flight'){
+     const [,action]=instruction(s)
+     if(action.startsWith('entry'))o.values=o.b.entries.map(t=>t[2])
+     else if(action)operate(s,action)
+   }
+   const dt=s.mode==='ocean'?.2:1/60
+   atmos(s,dt)
+   if(s.wx.warn)chooseDiversion(s,'right')
+   if(groundStep(s,dt,u))continue
+   direct(s);patchRoute()
+   if(s.mode==='land'&&row!==s.nav.row)changeRegion(s.nav.row)
+   tick(s,dt,pilot(s,u),s.mode==='ocean'?routeFloor:w.height)
+ }
+ if(!match())throw Error([stop,o.phase,s.end,s.time])
+ camera(['docking','rollout'].includes(stop)?1:3);yaw=stop==='park'?1.27:stop==='contact'?.84:.43;tilt=stop==='contact'?.14:.32;zoom=1.33
+ if(stop==='docking')zoom=.82
+ o.panel='front';stations.draw();guidance(s);stamp=''
+ if(stop==='rollout'){
+   document.querySelector('#sysOpen').click()
+   document.querySelector('[data-page="'+(route===7||route===9?'GEAR':'WHEEL')+'"]').click()
+ }
+ await w.group.userData.ready
+ await new Promise(r=>setTimeout(r,900))
+ render(performance.now())
+ return {step:stop,wheelMJ:Math.round((s.wheels?.energy||0)/1e6),cue:parkingCue(s),phase:o.phase,field:row[0],time:s.time,stand:o.b.stand,touch:s.touch,dist:o.r.total-o.r.at,score:s.score,brake:s.brake}
+}

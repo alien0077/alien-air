@@ -1,0 +1,23 @@
+import rioPhoto from "./assets/rio.jpg";import rioDEM from "./assets/rio.bin";
+import tpePhoto from "./assets/tpe.jpg";import tpeDEM from "./assets/tpe.bin";
+import wallPhoto from "./assets/wall.jpg";import wallDEM from "./assets/wall.bin";
+import petraPhoto from "./assets/petra.jpg";import petraDEM from "./assets/petra.bin";
+import romePhoto from "./assets/rome.jpg";import romeDEM from "./assets/rome.bin";
+import tajPhoto from "./assets/taj.jpg";import tajDEM from "./assets/taj.bin";
+import incaPhoto from "./assets/inca.jpg";import incaDEM from "./assets/inca.bin";
+import mayaPhoto from "./assets/maya.jpg";import mayaDEM from "./assets/maya.bin";
+import fujiPhoto from "./assets/fuji.jpg";import fujiDEM from "./assets/fuji.bin";
+import alpsPhoto from "./assets/alps.jpg";import alpsDEM from "./assets/alps.bin";
+import kawagoePhoto from "./assets/kawagoe.jpg";import kawagoeDEM from "./assets/kawagoe.bin";
+import kumamotoPhoto from "./assets/kumamoto.jpg";import kumamotoDEM from "./assets/kumamoto.bin";
+import taipeiPhoto from "./assets/taipei.jpg";import taipeiDEM from "./assets/taipei.bin";
+import sfoPhoto from "./assets/sfo.jpg";import sfoDEM from "./assets/sfo.bin";
+import laxPhoto from "./assets/lax.jpg";import laxDEM from "./assets/lax.bin";
+import lhrPhoto from "./assets/lhr.jpg";import lhrDEM from "./assets/lhr.bin";
+import sydPhoto from "./assets/syd.jpg";import sydDEM from "./assets/syd.bin";
+import sinPhoto from "./assets/sin.jpg";import sinDEM from "./assets/sin.bin";
+import nrtPhoto from "./assets/nrt.jpg";import nrtDEM from "./assets/nrt.bin";
+import fukPhoto from "./assets/fuk.jpg";import fukDEM from "./assets/fuk.bin";
+import kixPhoto from "./assets/kix.jpg";import kixDEM from "./assets/kix.bin";
+import khhPhoto from "./assets/khh.jpg";import khhDEM from "./assets/khh.bin";
+export const photos={rio:rioPhoto,tpe:tpePhoto,wall:wallPhoto,petra:petraPhoto,rome:romePhoto,taj:tajPhoto,inca:incaPhoto,maya:mayaPhoto,fuji:fujiPhoto,alps:alpsPhoto,kawagoe:kawagoePhoto,kumamoto:kumamotoPhoto,taipei:taipeiPhoto,sfo:sfoPhoto,lax:laxPhoto,lhr:lhrPhoto,syd:sydPhoto,sin:sinPhoto,nrt:nrtPhoto,fuk:fukPhoto,kix:kixPhoto,khh:khhPhoto},elevation={rio:rioDEM,tpe:tpeDEM,wall:wallDEM,petra:petraDEM,rome:romeDEM,taj:tajDEM,inca:incaDEM,maya:mayaDEM,fuji:fujiDEM,alps:alpsDEM,kawagoe:kawagoeDEM,kumamoto:kumamotoDEM,taipei:taipeiDEM,sfo:sfoDEM,lax:laxDEM,lhr:lhrDEM,syd:sydDEM,sin:sinDEM,nrt:nrtDEM,fuk:fukDEM,kix:kixDEM,khh:khhDEM}

@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "esbuild": "^0.28.2",
+    "pbf": "^5.2.1",
+    "playwright-core": "^1.66.1"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node tools/identity.js && node tools/pages.js",
+    "build:pages": "node tools/pages.js",
+    "test": "node tools/test.js",
+    "package:pages": "npm run build && python3 tools/package-pages.py",
+    "test:pages": "node tools/pages-test.js"
+  }
+}

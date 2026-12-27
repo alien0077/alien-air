@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+tools/__pycache__/
+*.blend1
+
+/Alien-Air.html
+/preview/
