@@ -87,9 +87,14 @@ export function makeJet(s){
  const rings=[],wing=wingFinish()
  function section(t){
    const f=Math.max(0,(t-body.taper)/(1-body.taper)),n=Math.max(0,1-t/body.nose)
-   const droop=s.idx>=7?.31:.17
-   const fuller=s.idx>=7?Math.sqrt(1-n*n):(1-n*n)**.46
-   return [(t-.5)*L,r*(1-.97*f**1.45)*fuller,r*(.59*f**1.8-droop*n**2),s.idx===7?1+.68*Math.min(1,t/.1)*Math.max(0,Math.min(1,(.405-t)/.125)):s.idx===8?1.51:1,t]
+   if(s.idx>=7){
+     // Keep established 747-400 and A380-800 double-deck fuselage profiles
+     return [(t-.5)*L,r*(1-.97*f**1.45)*Math.sqrt(1-n*n),r*(.59*f**1.8-.31*n**2),s.idx===7?1+.68*Math.min(1,t/.1)*Math.max(0,Math.min(1,(.405-t)/.125)):1.51,t]
+   }
+   // Real airliner nose: smooth tapered radome with straighter belly and low nose tip
+   const fuller=Math.pow(Math.max(0,1-Math.pow(n,1.6)),.52)
+   const yNose=-.22*Math.pow(n,1.6)
+   return [(t-.5)*L,r*(1-.97*f**1.45)*fuller,r*(.59*f**1.8+yNose),1,t]
  }
  for(let i=0;i<=100;i++)rings.push(section(i/100))
  // Resolve the radome tip while preserving the 1% stations for window panes.

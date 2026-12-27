@@ -27,23 +27,48 @@ export function flightWindows(jet,s,rings){
  // Boeing 787-10 Dreamliner uses 4 large clean panes on a sleek dolphin nose
  const contours=wide?[[.049,.069,0],[.061,.075,.47],[.081,.091,.69],[.107,.109,.81]]:
    high?[[.012,.028,0],[.027,.037,.74],[.044,.053,1.01],[.067,.068,1.15]]:
-   s.idx===5?[[.024,.056,0],[.042,.069,.68],[.078,.089,1.08]]:
-   [[.02,.047,0],[.035,.056,.66],[.051,.068,.96],[.08,.083,1.12]]
+   s.idx===5?[[.038,.059,0],[.054,.074,.82],[.080,.091,1.34]]:
+   [[.036,.056,0],[.045,.063,.64],[.062,.076,1.06],[.083,.093,1.36]]
  const gasket=material(whiteFrame?0xdce2e8:mask6?0x0a0d12:bus?0x101c28:0x5a6369,.32,.25)
  const panes=s.idx===5?2:3
  for(const side of [-1,1]){
-   for(let j=0;j<panes;j++){
-     function pane(u,v,h){
-       const left=contours[j],right=contours[j+1]
-       const lerp=(a,b,f)=>a+(b-a)*f
-       const section=left.map((a,i)=>lerp(a,right[i],u))
-       const t=100*lerp(section[0],section[1],v),i=Math.floor(t)
-       const [,w,y,stretch]=rings[i].map((a,k)=>lerp(a,rings[i+1][k],t-i))
-       const a=section[2]*(1.08-v*.16)
-       return vec(side*(w+h)*Math.sin(a),y+(w+h)*Math.cos(a)*stretch,(t*.01-.5)*l-h*.42)
+   if(wide||high){
+     // Keep established 747-400 and A380-800 double-deck window projection
+     for(let j=0;j<panes;j++){
+       function pane(u,v,h){
+         const left=contours[j],right=contours[j+1]
+         const lerp=(a,b,f)=>a+(b-a)*f
+         const section=left.map((a,i)=>lerp(a,right[i],u))
+         const t=100*lerp(section[0],section[1],v),i=Math.floor(t)
+         const [,w,y,stretch]=rings[i].map((a,k)=>lerp(a,rings[i+1][k],t-i))
+         const a=section[2]*(1.05-v*.12)
+         return vec(side*(w+h)*Math.sin(a),y+(w+h)*Math.cos(a)*stretch,(t*.01-.5)*l)
+       }
+       patch(jet,gasket,(u,v)=>pane(u,v,.015),8,5)
+       patch(jet,glass,(u,v)=>pane(whiteFrame?.095+u*.81:.055+u*.89,whiteFrame?.115+v*.77:.07+v*.86,.034),8,5)
      }
-     patch(jet,gasket,(u,v)=>pane(u,v,.015),8,5)
-     patch(jet,glass,(u,v)=>pane(whiteFrame||mask6?.095+u*.81:.055+u*.89,whiteFrame||mask6?.115+v*.77:.07+v*.86,.034),8,5)
+   }else{
+     // Real horizontal-sill windshield projection aligned with cabin windows!
+     const stations=s.idx===5
+       ?[[.026,.042,.15,.50],[.046,.057,.16,.46],[.073,.076,.19,.42]]
+       :[[.025,.041,.14,.49],[.036,.050,.15,.46],[.053,.063,.16,.43],[.074,.078,.20,.41]]
+     for(let j=0;j<panes;j++){
+       const left=stations[j],right=stations[j+1]
+       const lerp=(a,b,f)=>a+(b-a)*f
+       function hpane(u,v,h){
+         const tBot=lerp(left[0],right[0],u),tTop=lerp(left[1],right[1],u)
+         const t=lerp(tBot,tTop,v)*100,i=Math.min(99,Math.floor(t)),f=t-i
+         const [,w,y0]=rings[i].map((a,k)=>lerp(a,rings[i+1][k],f))
+         const yBot=r*lerp(left[2],right[2],u),yTop=r*lerp(left[3],right[3],u)
+         const y=lerp(yBot,yTop,v)
+         const dy=y-y0
+         const rr=w+h
+         const x=side*Math.sqrt(Math.max(0,rr*rr-dy*dy))
+         return vec(x,y,(t*.01-.5)*l)
+       }
+       patch(jet,gasket,(u,v)=>hpane(u,v,.012),8,5)
+       patch(jet,glass,(u,v)=>hpane(.085+u*.83,.11+v*.78,.020),8,5)
+     }
    }
    const probe=mesh(jet,new T.CylinderGeometry(.012,.032,.35,9),edge,side*r*.927,-.14*r,-.412*l)
    probe.rotation.x=-Math.PI/2;probe.rotation.z=side*.24
