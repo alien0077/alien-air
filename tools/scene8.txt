@@ -75,7 +75,7 @@ window.charterStage=async stop=>{
 }
 window.hasCarving=()=>w.group.userData.landmarks.find(m=>m.id==='sphinx').lod.levels[0].object.children.some(m=>m.geometry?.index.count===30774*3)
 // Exercise every livery from both sides without touching flight parameters.
-window.brandScene=async(idx,side)=>{
+ window.brandScene=async(idx,side)=>{
  const field=ports.find(p=>p[0]==='tpe')
  await regionAssets('tpe')
  load(field,idx,'takeoff',false)
@@ -83,4 +83,15 @@ window.brandScene=async(idx,side)=>{
  paused=true;stamp=''
  await w.group.userData.ready
  return s.model
+}
+window.reviewSite=async(dest,sightId)=>{
+ await regionAssets(dest)
+ const next=places.concat(ports).find(x=>x[0]===dest)
+ if(!next)throw Error('missing '+dest)
+ load(next,5,'tour',false)
+ camera(5)
+ if(sightId)s.focusSight=sightId
+ paused=true;stamp=''
+ await w.group.userData.ready
+ return dest
 }

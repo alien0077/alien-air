@@ -87,7 +87,7 @@ function scenery(group,key,{buildings,roads,water,trees,outlines=[],courts={}},h
        if(l<43&&r>-43&&t<86&&b>-86)return true
      }
      if(site.id==='dubai')return h>130&&d<185
-     return d<({opera:108,liberty:44,giza:178,khafre:165,menkaure:85,sphinx:42,angkor:115,athens:43,paris:98}[site.id]||28)
+     return d<({opera:108,liberty:44,giza:178,khafre:165,menkaure:85,sphinx:42,angkor:125,athens:95,paris:98}[site.id]||28)
    }))continue
    const tower=group.userData.tower101
    // Remove overlapping tall shell/parts only. Keep the mapped mall below.
@@ -99,7 +99,7 @@ function scenery(group,key,{buildings,roads,water,trees,outlines=[],courts={}},h
      }
      if(Math.hypot((x0+x1)*.5-tower.at[0],(z0+z1)*.5-tower.at[1])<56)continue
    }
-   const clear={rome:98,taj:78,rio:82,maya:56,petra:52,wall:38}[key]
+   const clear={rome:118,taj:78,rio:135,maya:56,petra:52,wall:38}[key]
    if(clear){
      let left=x,right=x,north=z,south=z
      for(let q=4;q<p.length;q+=2){
