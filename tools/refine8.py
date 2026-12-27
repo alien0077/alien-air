@@ -378,10 +378,10 @@ for y,rx,rz,zc in face_levels:
  face_secs.append(make_fc())
 loft_sections('Carved portrait',face_secs,96,'d2b27e')
 
-# Sculpted almond eyes & large flat carved Egyptian ears behind the Nemes brow band
+# Sculpted stone eye sockets & large carved Egyptian ears (no protruding dark bead eyes)
 for side in (-1,1):
- oval('Almond eye','8b683e',side*.98,16.18,15.22,.54,.14,.16)
- oval('Upper eyelid','cfb07d',side*.98,16.31,15.24,.56,.08,.17)
+ oval('Upper eyelid','cfb07d',side*.98,16.32,15.26,.58,.10,.16)
+ oval('Lower eyelid','c3a170',side*.98,16.06,15.18,.52,.08,.14)
  oval('Carved ear','c8a572',side*2.86,15.72,11.95,.34,1.16,.62)
 
 # 10. Low stepped quarry rock ledges framing the base of the sunken enclosure so it sits in bedrock.

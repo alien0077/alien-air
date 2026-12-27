@@ -128,6 +128,8 @@ export function model(id,near=true){
        const maps=pbrMaps('granite',2)
        m.map=maps.map;m.bumpMap=maps.bumpMap;m.bumpScale=.32;m.roughnessMap=maps.roughnessMap;m.roughness=.88
        finish(m,'stone')
+     }else if(color===0xe8b63a){
+       m.metalness=.92;m.roughness=.18;finish(m,'steel')
      }else finish(m,'paint')
    }
  }

@@ -2,8 +2,22 @@ import {robe} from './robe.js'
 import * as T from 'three'
 export function harbor(id,{near,add,box,beam,oval,shaft}){
  if(id==='liberty'){
-   const mint=0x699f8e,patina=0x528b7b,edge=0x88b6a0,granite=0xb39b82
-   for(const [y,r,t,h] of [[6,26,20,12],[15,17,16,7],[21,15,15,5],[30,13,10,14],[38,13,13,3],[42,10,9,6],[46,11,11,2]]){
+   const mint=0x699f8e,patina=0x528b7b,edge=0x88b6a0,granite=0xb39b82,gold=0xe8b63a
+   // Authentic 11-point star-shaped Fort Wood fortification (granite perimeter wall + recessed lawn courtyard)
+   const starPts=[]
+   for(let i=0;i<22;i++){
+     const a=i*Math.PI/11,rad=i%2?20.5:30.5
+     starPts.push(new T.Vector2(Math.sin(a)*rad,Math.cos(a)*rad))
+   }
+   const fortShape=new T.Shape(starPts)
+   const fortGeo=new T.ExtrudeGeometry(fortShape,{depth:6.4,bevelEnabled:true,bevelThickness:.4,bevelSize:.35,bevelSegments:2})
+   fortGeo.rotateX(-Math.PI/2)
+   add(fortGeo,granite,0,.2,0)
+   const lawnPts=starPts.map(p=>p.clone().multiplyScalar(.78))
+   const lawnGeo=new T.ExtrudeGeometry(new T.Shape(lawnPts),{depth:.5,bevelEnabled:false})
+   lawnGeo.rotateX(-Math.PI/2)
+   add(lawnGeo,0x55734a,0,6.65,0)
+   for(const [y,r,t,h] of [[10,20,17,7],[16,17,16,5.5],[21,15,15,5],[30,13,10,14],[38,13,13,3],[42,10,9,6],[46,11,11,2]]){
      shaft(granite,0,y,0,r,t,h,4).rotation.y=Math.PI/4
    }
    for(let i=0;i<4;i++)for(let k=-3;k<=3;k++){
@@ -20,22 +34,38 @@ export function harbor(id,{near,add,box,beam,oval,shaft}){
    }
    for(let i=0;i<6;i++)beam(mint,[-5.6,73-i*.81,2.1],[4.5,65-i*.9,3.4],.81,.43)
    }
-   oval(mint,0,76.2,0,2.55,3.6,2.8);oval(edge,0,75.9,2.77,.48,.82,.57)
-   shaft(patina,0,78.4,0,3.11,2.99,1,24)
-   for(let j=-3;j<=3;j++){
-     const a=j*.53
-     beam(mint,[2.8*Math.sin(a),78.3,2.8*Math.cos(a)],[7*Math.sin(a),80.3,7*Math.cos(a)],.52,.04)
+   // Refined classical neoclassical head, wavy chignon hair, 25-window crown band, and 7 slender rays
+   shaft(patina,0,73.1,0,1.72,1.55,2.6,18)
+   oval(mint,0,76.3,.1,2.18,3.25,2.45)
+   // Sculpted nose bridge & subtle hairline
+   beam(edge,[0,77.1,2.42],[0,75.8,2.62],.24,.18,6)
+   oval(patina,0,76.9,-.95,2.32,2.55,1.95) // classical swept hair mass
+   oval(patina,0,75.3,-2.55,1.15,1.05,1.0) // rear chignon bun
+   shaft(patina,0,78.35,.15,2.55,2.42,1.15,24)
+   // Dark crown observation window strip (25 windows)
+   for(let j=-4;j<=4;j++){
+     const a=j*.33
+     box(0x16262e,2.56*Math.sin(a),78.42,.15+2.52*Math.cos(a),.34,.42,.16).rotation.y=a
    }
-   beam(patina,[-4.5,71,0],[-7.5,77,0],3.2,2)
-   beam(edge,[-7.5,77,0],[-8.8,85,1.5],1.46,.94)
-   oval(mint,-8.8,85,1.5,1.26,1.7,1.2)
-   shaft(patina,-8.8,86,1.5,.87,1,6)
-   shaft(mint,-8.8,89,1.5,2,2.6,1)
-   oval(0xffbd49,-8.8,91,1.5,1.42,2.05,1.39)
-   beam(0xe7af42,[-8.8,91,1.5],[-8,93.2,1.6],1,.1)
-   beam(patina,[4.5,72,0],[7,65,1],2.6,2)
-   box(mint,5.9,69,3.3,4.4,7.73,1.1).rotation.z=-.35
-   beam(edge,[7,65,1],[4.9,68,4],1.61,1)
+   // 7 slender radiating crown spikes
+   for(let j=-3;j<=3;j++){
+     const a=j*.47
+     beam(mint,[2.4*Math.sin(a),78.55,.15+2.35*Math.cos(a)],[6.2*Math.sin(a),81.05,.15+5.4*Math.cos(a)],.36,.03,8)
+   }
+   beam(patina,[-4.5,71,0],[-7.5,77,0],3.0,1.9)
+   beam(edge,[-7.5,77,0],[-8.8,85,1.5],1.38,.88)
+   oval(mint,-8.8,85,1.5,1.12,1.5,1.08)
+   // Detailed torch handle, balcony collar, railing, and 24K gold sculpted multi-tongue flame (replaces egg)
+   shaft(patina,-8.8,86.1,1.5,.74,.96,5.8,14)
+   shaft(gold,-8.8,89.0,1.5,1.88,2.25,.85,18)
+   shaft(mint,-8.8,89.7,1.5,2.15,2.15,.55,18)
+   beam(gold,[-8.8,89.9,1.5],[-8.2,93.8,1.55],1.12,.06,12)
+   beam(gold,[-8.3,90.1,1.8],[-7.6,92.9,1.9],.78,.05,10)
+   beam(gold,[-9.2,90.1,1.2],[-8.6,93.1,1.1],.72,.05,10)
+   beam(gold,[-8.9,90.2,1.95],[-8.5,92.4,2.1],.54,.04,8)
+   beam(patina,[4.5,72,0],[7,65,1],2.5,1.85)
+   box(mint,5.8,69.1,3.25,4.2,7.4,.95).rotation.z=-.32
+   beam(edge,[7,65,1],[4.9,68,4],1.5,.95)
  }else if(id==='bridge'){
    const steel=0x43525b
    box(steel,0,51,0,48,6,1055);box(0x736e62,0,54.2,0,45,.5,1055)
