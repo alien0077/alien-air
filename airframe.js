@@ -25,7 +25,7 @@ export function flightWindows(jet,s,rings){
  const contours=wide?[[.049,.069,0],[.061,.075,.47],[.081,.091,.69],[.107,.109,.81]]:
    high?[[.012,.028,0],[.027,.037,.74],[.044,.053,1.01],[.067,.068,1.15]]:
    [[.02,.047,0],[.035,.056,.66],[.051,.068,.96],[.08,.083,1.12]]
- const gasket=material(bus?0x101c28:0x5a6369,.48,.31)
+ const gasket=material(s.idx===0||s.idx===2?0x080c12:bus?0x101c28:0x5a6369,.32,.25)
  for(const side of [-1,1]){
    for(let j=0;j<3;j++){
      function pane(u,v,h){
@@ -38,19 +38,7 @@ export function flightWindows(jet,s,rings){
        return vec(side*(w+h)*Math.sin(a),y+(w+h)*Math.cos(a)*stretch,(t*.01-.5)*l-h*.42)
      }
      patch(jet,gasket,(u,v)=>pane(u,v,.015),8,5)
-     patch(jet,glass,(u,v)=>pane(.045+u*.91,.052+v*.896,.034),8,5)
-   }
-   // Signature Airbus A350-1000 / ULR curved black "raccoon mask" wrap-around cockpit brow (zero z-fighting)
-   if(s.idx===0||s.idx===2){
-     const mask=material(0x0b121b,.28,.35)
-     mask.polygonOffset=true;mask.polygonOffsetFactor=-2;mask.polygonOffsetUnits=-2
-     patch(jet,mask,(u,v)=>{
-       const lerp=(a,b,f)=>a+(b-a)*f
-       const t=100*lerp(.018,.071,v),i=Math.min(rings.length-2,Math.floor(t))
-       const [,w,y,stretch]=rings[i].map((a,k)=>lerp(a,rings[i+1][k],t-i))
-       const a=lerp(0,1.16,u)*(1.05-v*.10)
-       return vec(side*(w+.020)*Math.sin(a),y+(w+.020)*Math.cos(a)*stretch,(t*.01-.5)*l-.015)
-     },10,4)
+     patch(jet,glass,(u,v)=>pane(.055+u*.89,.07+v*.86,.034),8,5)
    }
    const probe=mesh(jet,new T.CylinderGeometry(.012,.032,.35,9),edge,side*r*.927,-.14*r,-.412*l)
    probe.rotation.x=-Math.PI/2;probe.rotation.z=side*.24
