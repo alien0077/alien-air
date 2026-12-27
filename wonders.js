@@ -7,14 +7,15 @@ import {box,mesh} from './jet.js'
 export function monument(parent,key,h,study=false,prepareModel=null){
  const m=new T.Group()
  parent.add(m);m.position.y=h(0,0)
- if(!study&&prepareModel&&(key==='petra'||key==='rio')){
-   const assetName=key==='petra'?'petraTreasury':'christRio'
+ if(!study&&prepareModel&&(key==='petra'||key==='rio'||key==='taj')){
+   const assetName=key==='petra'?'petraTreasury':key==='rio'?'christRio':'tajMahal'
    if(key==='petra')m.rotation.y=1.45
    prepareModel(assetName)?.then(geo=>{
      if(parent.userData.closed)return
      m.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});m.clear()
-     const maps=pbrMaps('limestone',key==='petra'?0.3:0.35)
-     const mat=finish(new T.MeshStandardMaterial({color:0xffffff,bumpMap:maps.bumpMap,bumpScale:key==='petra'?.46:.28,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.9,metalness:0}),'monolith')
+     const maps=pbrMaps('limestone',key==='petra'?0.3:key==='taj'?0.22:0.35)
+     const style=key==='taj'?'marble':'monolith'
+     const mat=finish(new T.MeshStandardMaterial({color:0xffffff,bumpMap:maps.bumpMap,bumpScale:key==='petra'?.46:key==='taj'?.16:.28,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:key==='taj'?.48:.9,metalness:key==='taj'?.04:0}),style)
      const obj=new T.Mesh(geo,mat)
      obj.castShadow=obj.receiveShadow=true
      m.add(obj);parent.userData.version++
@@ -119,15 +120,28 @@ export function monument(parent,key,h,study=false,prepareModel=null){
    }
    high=16;break
  case 'inca':
-   const lawn=new T.MeshStandardMaterial({color:0x4b6e3c,roughness:.95,metalness:0})
-   for(let i=-7;i<7;i++)for(let j=0;j<8;j++){
-     const x=i*5.2+Math.cos(j*.42)*4.5-36,z=12*j-48
-     const y=h(x,z)-m.position.y
-     // Dry-stone granite retaining wall capped with bright green Andean grass terrace
-     block(x,y-0.8,z,1.1,3.6,12.2)
-     block(x-2.3,y+0.85,z,4.8,0.48,12.0,lawn)
+   const lawn=new T.MeshStandardMaterial({color:0x608a38,roughness:.94,metalness:0})
+   const incaStone=finish(new T.MeshStandardMaterial({color:0xb5b0a2,roughness:.88,metalness:0}),'stone')
+   // Emerald green central Main Plaza hugging the mountain saddle
+   for(let j=0;j<5;j++){
+     const pz=-20+j*14,py=h(-8,pz)-m.position.y
+     box(m,lawn,-8,py+0.1,pz,26,1.2,16)
    }
-   high=7;break
+   // Grounded thick dry-stone granite agricultural terraces with green turf tops
+   for(let i=-5;i<4;i++)for(let j=0;j<7;j++){
+     const x=i*5.8+Math.cos(j*.38)*3.8-30,z=13*j-42
+     const y=h(x,z)-m.position.y
+     box(m,incaStone,x,y-2.0,z,2.0,6.0,13.6)
+     box(m,lawn,x-2.8,y+0.85,z,5.6,0.55,13.4)
+   }
+   // Iconic gabled Inca granite stone houses flanking the plaza
+   for(const [hx,hz] of [[12,-30],[14,-14],[16,4],[14,20],[-34,-18],[-36,2]]){
+     const hy=h(hx,hz)-m.position.y
+     box(m,incaStone,hx,hy+1.8,hz,6.5,4.2,10.5)
+     const roof=mesh(m,new T.ConeGeometry(4.8,3.6,4),incaStone,hx,hy+5.4,hz)
+     roof.rotation.y=Math.PI/4;roof.scale.set(0.95,1.0,1.55)
+   }
+   high=8;break
  case 'petra':
    m.rotation.y=1.45;block(0,16,0,30,44,13,dark)
    for(let j=0;j<2;j++){
