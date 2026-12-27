@@ -1,6 +1,6 @@
 import {robe} from './robe.js'
 import * as T from 'three'
-export function harbor(id,{near,add,box,beam,oval,shaft}){
+export function harbor(id,{near,add,box,beam,oval,shaft},skipHead=false){
  if(id==='liberty'){
    const mint=0x699f8e,patina=0x528b7b,edge=0x88b6a0,granite=0xb39b82,gold=0xe8b63a
    // Authentic 11-point star-shaped Fort Wood fortification (granite perimeter wall + recessed lawn courtyard)
@@ -34,6 +34,7 @@ export function harbor(id,{near,add,box,beam,oval,shaft}){
    }
    for(let i=0;i<6;i++)beam(mint,[-5.6,73-i*.81,2.1],[4.5,65-i*.9,3.4],.81,.43)
    }
+   if(!skipHead){
    // Refined classical neoclassical head, wavy chignon hair, 25-window crown band, and 7 slender rays
    shaft(patina,0,73.1,0,1.72,1.55,2.6,18)
    oval(mint,0,76.3,.1,2.18,3.25,2.45)
@@ -51,6 +52,7 @@ export function harbor(id,{near,add,box,beam,oval,shaft}){
    for(let j=-3;j<=3;j++){
      const a=j*.47
      beam(mint,[2.4*Math.sin(a),78.55,.15+2.35*Math.cos(a)],[6.2*Math.sin(a),81.05,.15+5.4*Math.cos(a)],.36,.03,8)
+   }
    }
    beam(patina,[-4.5,71,0],[-7.5,77,0],3.0,1.9)
    beam(edge,[-7.5,77,0],[-8.8,85,1.5],1.38,.88)

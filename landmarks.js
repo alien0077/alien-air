@@ -26,7 +26,7 @@ export const landmarks=localSights.map(([id,key,title,lat,lon,height,distance,in
  const [,city,country,,a,b]=districts.find(r=>r[0]===key)
  return {id,key,title,lat,lon,city,country,height,distance,info,x:(lon-b)*111195*Math.cos(a*Math.PI/180),z:(a-lat)*111195}
 })
-export function model(id,near=true){
+export function model(id,near=true,skipHead=false){
  const root=new T.Group(),paints=new Map()
  function add(geo,c,x,y,z){
    if(!paints.has(c))paints.set(c,new T.MeshStandardMaterial({color:c,roughness:.57,metalness:.12,side:T.DoubleSide}))
@@ -41,7 +41,7 @@ export function model(id,near=true){
    o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),q.sub(p).normalize());return o
  }
  const tools={root,near,add,box,shaft,oval,beam}
- if(['opera','bridge','liberty'].includes(id))harbor(id,tools)
+ if(['opera','bridge','liberty'].includes(id))harbor(id,tools,skipHead)
  else if(id==='dubai'){
    const glass=0x6f939f,metal=0xd0d8d7
    shaft(glass,0,320,0,32,10,640,18)
@@ -145,7 +145,7 @@ export function installSights(group,key,height,prepareModel){
    const lod=new T.LOD(),y=['opera','bridge'].includes(m.id)?0:height(m.x,m.z)
    lod.position.set(m.x,y,m.z)
    lod.rotation.y=({sphinx:Math.PI/2,bridge:-.23,opera:-.28,liberty:1.02,athens:1.34,abusimbel:1.98})[m.id]||0
-   const close=model(m.id)
+   const close=model(m.id,true,m.id==='liberty'&&!!prepareModel)
    if(m.id==='sphinx'){
      if(prepareModel){
        prepareModel('limestone')?.then(geo=>{
@@ -158,6 +158,14 @@ export function installSights(group,key,height,prepareModel){
          close.add(sculpture);group.userData.version++
        }).catch(e=>console.warn('石雕模型未載入',e))
      }
+   }else if(m.id==='liberty'&&prepareModel){
+     prepareModel('libertyHead')?.then(geo=>{
+       if(group.userData.closed)return
+       const maps=pbrMaps('copper',1.5)
+       const head=new T.Mesh(geo,finish(new T.MeshStandardMaterial({color:0xf4fff9,map:maps.map,bumpMap:maps.bumpMap,bumpScale:.18,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.60,metalness:.34}),'patina'))
+       head.position.set(0,76.3,0);head.castShadow=head.receiveShadow=true
+       close.add(head);group.userData.version++
+     }).catch(e=>console.warn('頭像模型未載入',e))
    }
    lod.addLevel(close,0);lod.addLevel(model(m.id,false),Math.max(1600,m.distance*3),.12)
    group.add(lod);installed.push({...m,y,lod})
