@@ -141,9 +141,9 @@ https://creativecommons.org/publicdomain/zero/1.0/
 來源：Sketchfab 公開模型，已依授權去除原航空公司塗裝並套用 Alien Air 配色整合至遊戲中。
 
 Landmarks 3D Models (`assets/glb/landmarks/*.glb`):
-- CC BY 衍生減面整合（貼圖縮放至 <=1024px 並對齊實機公尺尺寸）：Great Sphinx of Giza (`sphinx.glb`), Taj Mahal (`taj.glb`), Abu Simbel (`abusimbel.glb`, 免費簡化版), Parthenon (`athens.glb`), Machu Picchu (`inca.glb`)。來源：Sketchfab CC BY 公開模型。
-- 原創 Blender 重建（避免使用 CC BY-NC 素材）：Angkor Wat (`angkor.glb`) 由 `tools/build_nc_landmarks.py` 全程以程式幾何原創建立，未複製任何 CC BY-NC 網格或貼圖。
-- 自由女神像、雪梨歌劇院、里約基督像（`christRio`）、佩特拉卡茲尼神殿（`petraTreasury`）：沿用專案既有自建雕塑與幾何模型（因對應外部檔為大面積航照雜訊、面朝側邊或 CC BY-NC 授權）。
+- CC BY 衍生減面整合（貼圖縮放至 <=1024px 並對齊實機公尺尺寸）：Great Sphinx of Giza (`sphinx.glb`), Taj Mahal (`taj.glb`，已移除基座前側浮雕字樣), Parthenon (`athens.glb`)。來源：Sketchfab CC BY 公開模型。
+- 原創 Blender 重建（避免使用 CC BY-NC 素材）：Angkor Wat (`angkor.glb`) 由 `tools/build_nc_landmarks.py` 全程以程式幾何原創建立並調暗砂岩色澤，未複製任何 CC BY-NC 網格或貼圖。
+- 自由女神像、雪梨歌劇院、里約基督像（`christRio`）、佩特拉卡茲尼神殿（`petraTreasury`）、阿布辛貝大神殿（`abuSimbel`）、馬丘比丘（程序梯田與石造聚落）：沿用專案既有自建雕塑與幾何模型（原外部檔為大面積航照雜訊、面朝側邊、免費版過薄、山脊懸浮或 CC BY-NC 授權）。
 
 城市與機場近景
 新增機場航廈、機庫、空橋、塔台及停機位置取自 © OpenStreetMap contributors。assets/airport-structures.json 與合併後的 field 分檔依 ODbL 1.0 提供。

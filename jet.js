@@ -184,7 +184,7 @@ export function makeJet(s){
  jet.traverse(p=>{if(p.isMesh){p.castShadow=true;p.receiveShadow=true}})
  jet.userData={moving,fans,lights,beacon}
  const glbFile=GLB_FILES[s.idx]
- if(glbFile&&s.mode!=='tour'){
+ if(glbFile){
    const localMinY=new T.Box3().setFromObject(jet).min.y
    const attach=gltf=>{
      const model=gltf.scene.clone(true)
