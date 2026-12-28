@@ -232,57 +232,56 @@ def stretch_cabin_y(objs, delta):
         o.data.update()
 
 def sculpt_747_nose(objs):
-    """Give Boeing 747-400 a prouder, more upright forehead/windshield matching real 747-400 profile."""
+    """Smooth C1 warp applied identically to ALL meshes (hull, cglass, mask, doors) so zero clipping occurs.
+       Matches the user's annotated Lufthansa 747-400 red-line ratio:
+       belly (-3.23) -> windshield sill (+1.62, ~70%) -> windshield top (+2.46, ~83%) -> crown (+3.66, 100%)."""
     from math import exp
     for o in objs:
         for v in o.data.vertices:
             y, z = v.co.y, v.co.z
-            if y > 22.0 and z > 0.55:
-                tz = min(1.0, (z - 0.55) / 1.15)
-                bell = exp(-((y - 29.8) / 2.65) ** 2)
-                v.co.z += 0.44 * tz * bell
-                if z > 1.15:
-                    tz2 = min(1.0, (z - 1.15) / 0.85)
-                    v.co.y -= 0.45 * tz2 * exp(-((y - 30.2) / 1.85) ** 2)
+            if y > 23.0 and z > 0.35:
+                wy = min(1.0, (y - 23.0) / 5.0) if y < 28.0 else exp(-((y - 28.8) / 4.8) ** 2)
+                if z < 1.30:
+                    tz = (z - 0.35) / 0.95
+                    dz = 0.34 * tz * wy
+                elif z < 1.88:
+                    tz = (z - 1.30) / 0.58
+                    dz = (0.34 + 0.32 * tz) * wy
+                else:
+                    tz = max(0.0, min(1.0, (3.64 - z) / (3.64 - 1.88)))
+                    dz = 0.66 * tz * wy
+                v.co.z = z + dz
         o.data.update()
 
 def add_747_mullions(mat_white):
-    """Add crisp white vertical dividers on the 747-400 cockpit windshield (classic 6-pane look)."""
+    """Add crisp white vertical dividers on the 747-400 cockpit windshield sampled directly from sculpted cglass."""
+    cglass_obj = next((o for o in bpy.context.scene.objects if o.type == 'MESH' and 'cglass' in o.name.lower()), None)
+    if not cglass_obj:
+        return None
+    pts = [v.co for v in cglass_obj.data.vertices if v.co.y > 28.0]
+    if not pts:
+        return None
+    def sample_y(x_abs, z_val):
+        near = [p.y for p in pts if abs(abs(p.x) - x_abs) < 0.25 and abs(p.z - z_val) < 0.22]
+        return max(near) + 0.015 if near else None
     bm = bmesh.new()
-    # Positions along front curved windshield (y_base, x_abs, width)
-    posts = [
-        (31.88, 0.00, 0.055),  # center post
-        (31.18, 0.92, 0.055),  # L1/R1 post
-        (29.82, 1.98, 0.065),  # side corner post
-    ]
-    z_bot, z_top = 1.54, 2.13
-    for y0, xa, hw in posts:
-        sides = (0,) if xa < 0.01 else (-1, 1)
-        for sd in sides:
+    z_bot = min(p.z for p in pts) + 0.04
+    z_top = max(p.z for p in pts) - 0.04
+    for xa, hw in [(0.0, 0.048), (0.94, 0.048), (1.96, 0.056)]:
+        yb = sample_y(xa, z_bot)
+        yt = sample_y(xa, z_top)
+        if yb is None or yt is None:
+            continue
+        for sd in ((0,) if xa < 0.01 else (-1, 1)):
             xc = sd * xa
-            # Thin extruded bar hugging outer glass curve
-            pts_b = [
-                (xc - hw, y0 - 0.04, z_bot),
-                (xc + hw, y0 - 0.04, z_bot),
-                (xc + hw, y0 - 0.18, z_bot),
-                (xc - hw, y0 - 0.18, z_bot),
-            ]
-            pts_t = [
-                (xc - hw, y0 - 0.90, z_top),
-                (xc + hw, y0 - 0.90, z_top),
-                (xc + hw, y0 - 1.06, z_top),
-                (xc - hw, y0 - 1.06, z_top),
-            ]
-            vb = [bm.verts.new(p) for p in pts_b]
-            vt = [bm.verts.new(p) for p in pts_t]
-            bm.faces.new(vb)
-            bm.faces.new(list(reversed(vt)))
+            vb = [bm.verts.new(p) for p in [(xc - hw, yb, z_bot), (xc + hw, yb, z_bot), (xc + hw, yb - 0.09, z_bot), (xc - hw, yb - 0.09, z_bot)]]
+            vt = [bm.verts.new(p) for p in [(xc - hw, yt, z_top), (xc + hw, yt, z_top), (xc + hw, yt - 0.09, z_top), (xc - hw, yt - 0.09, z_top)]]
+            bm.faces.new(vb); bm.faces.new(list(reversed(vt)))
             for k in range(4):
                 kn = (k + 1) % 4
                 bm.faces.new((vb[k], vb[kn], vt[kn], vt[k]))
     me = bpy.data.meshes.new('B747CockpitMullions')
-    bm.to_mesh(me)
-    bm.free()
+    bm.to_mesh(me); bm.free()
     ob = bpy.data.objects.new('B747CockpitMullions', me)
     bpy.context.collection.objects.link(ob)
     ob.data.materials.append(mat_white)
