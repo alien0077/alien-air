@@ -188,9 +188,14 @@ export function makeJet(s){
    const localMinY=new T.Box3().setFromObject(jet).min.y
    const attach=gltf=>{
      const model=gltf.scene.clone(true)
+     const glbGear=[]
      model.traverse(o=>{
        if(o.isMesh){
          const isDecal=o.name.includes('Wordmark')||o.name.includes('TailLogo')
+         if(o.name.includes('AlienAirLandingGear')||o.parent?.name?.includes('AlienAirLandingGear')){
+           glbGear.push(o)
+           o.visible=s.gearPos>.15
+         }
          o.castShadow=!isDecal;o.receiveShadow=!isDecal
          const mats=Array.isArray(o.material)?o.material:[o.material]
          for(const m of mats)if(m){
@@ -204,6 +209,7 @@ export function makeJet(s){
          }
        }
      })
+     jet.userData.glbGear=glbGear
      // Hide all procedural tube airframe & gear meshes (keep lights/beacon intact)
      for(const c of [...jet.children])if(c!==beacon&&c!==jet.userData.apron?.root&&!lights.includes(c))c.visible=false
      // Align GLB wheel bottoms to local runway datum (measured at origin before world placement!)

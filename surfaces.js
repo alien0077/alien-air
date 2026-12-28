@@ -107,6 +107,10 @@ export function bogies(jet,s,{steel,tyre,dark,white},moving){
 export function animateJet(jet,s){
  const dt=Math.max(0,s.time-(jet.userData.lastTime??s.time));jet.userData.lastTime=s.time
  const fraction=s.flapPos/3
+ if(jet.userData.glbGear){
+   const show=s.gearPos>.15
+   for(const g of jet.userData.glbGear)g.visible=show
+ }
  for(const part of jet.userData.moving){
    const {a,type,side,axis,pivot,strut,door,j}=part
    if(type==='gear'){
