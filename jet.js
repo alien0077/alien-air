@@ -13,7 +13,7 @@ import {D} from './physics.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const glbLoader=new GLTFLoader()
 const glbCache=new Map()
-const GLB_FILES={0:'a350k.glb',1:'a21n.glb',2:'a350k.glb',3:'b3xm.glb',4:'b37m.glb',5:'b78x.glb',8:'a388.glb'}
+const GLB_FILES={0:'a350k.glb',1:'a21n.glb',2:'a350k.glb',3:'b3xm.glb',4:'b37m.glb',5:'b78x.glb',6:'b779.glb',7:'b744.glb',8:'a388.glb'}
 export function mesh(parent,geo,mat,x=0,y=0,z=0){
  const obj=new T.Mesh(geo,mat)
  parent.add(obj);obj.position.set(x,y,z);return obj

@@ -110,4 +110,21 @@ https://polyhaven.com/a/sandy_gravel
 https://creativecommons.org/publicdomain/zero/1.0/
 
 3D Model: 旅客機3D図鑑 by 旅そら (https://aviation3d.jp)
-已依授權減面、重整材質並套用 Alien Air 配色整合至遊戲中。
+已依授權減面、重整材質並套用 Alien Air 配色整合至遊戲中（A350-1000 / ULR、737-10 / 737-7、787-10、A380-800）。
+
+3D Models (Sketchfab):
+- Boeing 747-400 (`b744.glb`, original Air France livery stripped & repainted to Alien Air)
+- Boeing 777-9 (`b779.glb`, original KLM livery stripped, decimated & repainted to Alien Air)
+- Airbus A321neo (`a21n.glb`, original WizzAir livery stripped & repainted to Alien Air)
+來源：Sketchfab 公開模型，已依授權去除原航空公司塗裝並套用 Alien Air 配色整合至遊戲中。
+
+城市與機場近景
+新增機場航廈、機庫、空橋、塔台及停機位置取自 © OpenStreetMap contributors。assets/airport-structures.json 與合併後的 field 分檔依 ODbL 1.0 提供。
+https://www.openstreetmap.org/copyright
+美國七座機場和自由島局部航照來自 The National Map，Credit: U.S. Geological Survey, USDA NAIP。已重新投影、裁切和混合。
+https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer
+部分機場與進場近景採用 2025 年 Sentinel-2 L2A 真彩色影像，已重投影與裁切。Contains modified Copernicus Sentinel data 2025. Sentinel-2 Cloud-Optimized GeoTIFFs via Element 84 Earth Search and AWS Open Data. 各景影像位置見 assets/city/sentinel.json。其他衛星底圖使用 EOxCloudless 2016。
+https://registry.opendata.aws/sentinel-2-l2a-cogs/
+外牆接縫紋理為 Poly Haven 的 Concrete Tile Facade，CC0，已縮小並調整明暗。
+https://polyhaven.com/a/concrete_tile_facade
+樓層、窗框、陽台、設備、路樹、車輛及物件高度依可用地圖資料推估，非建築測繪成果。
