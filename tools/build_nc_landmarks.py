@@ -175,9 +175,9 @@ def add_lotus_tower(bm, cx, cy, z0, base_r, h, tiers=9):
 def build_angkor_wat():
     print('\n========== Building ORIGINAL angkor.glb (Angkor Wat) ==========')
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    mat_sand = make_mat('KhmerSandstone', (0.46, 0.39, 0.31, 1.0), rough=0.89, metal=0.02)
-    mat_dark = make_mat('KhmerRoof', (0.31, 0.26, 0.21, 1.0), rough=0.92, metal=0.02)
-    mat_lawn = make_mat('KhmerTerrace', (0.28, 0.32, 0.20, 1.0), rough=0.95, metal=0.0)
+    mat_sand = make_mat('KhmerSandstone', (0.14, 0.11, 0.082, 1.0), rough=0.90, metal=0.02)
+    mat_dark = make_mat('KhmerRoof', (0.065, 0.052, 0.040, 1.0), rough=0.94, metal=0.02)
+    mat_lawn = make_mat('KhmerTerrace', (0.055, 0.085, 0.038, 1.0), rough=0.95, metal=0.0)
 
     bm = bmesh.new()
     bm_r = bmesh.new()

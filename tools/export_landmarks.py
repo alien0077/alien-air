@@ -83,6 +83,22 @@ def convert_one(key):
             bpy.ops.object.modifier_apply(modifier=mod.name)
     tris_after = sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
 
+    # Remove raised "Sketchfab" embossed text sitting on the front marble plinth of Taj Mahal
+    if key == 'taj':
+        import bmesh
+        removed = 0
+        for o in objs:
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bad = [f for f in bm.faces if abs(f.calc_center_median().x) < 22.5 and -49.5 < f.calc_center_median().y < -31.2 and f.calc_center_median().z > 4.95 and f.calc_center_median().z < 7.2]
+            if bad:
+                removed += len(bad)
+                bmesh.ops.delete(bm, geom=bad, context='FACES')
+                bm.to_mesh(o.data)
+                o.data.update()
+            bm.free()
+        print(f'  Removed {removed} embossed Sketchfab text faces on Taj plinth')
+
     # Cap embedded textures to <= 1024px (keeps crisp detail at ~1-2.5 MB per landmark!)
     for img in bpy.data.images:
         w, h = img.size[0], img.size[1]
