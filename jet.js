@@ -13,7 +13,7 @@ import {D} from './physics.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const glbLoader=new GLTFLoader()
 const glbCache=new Map()
-const GLB_FILES={0:'a350k.glb'}
+const GLB_FILES={0:'a350k.glb',1:'a21n.glb',2:'a350k.glb',3:'b3xm.glb',4:'b37m.glb',5:'b78x.glb',7:'b744.glb',8:'a388.glb'}
 export function mesh(parent,geo,mat,x=0,y=0,z=0){
  const obj=new T.Mesh(geo,mat)
  parent.add(obj);obj.position.set(x,y,z);return obj
@@ -189,9 +189,18 @@ export function makeJet(s){
      const model=gltf.scene.clone(true)
      model.traverse(o=>{
        if(o.isMesh){
-         o.castShadow=true;o.receiveShadow=true
+         const isDecal=o.name.includes('Wordmark')||o.name.includes('TailLogo')
+         o.castShadow=!isDecal;o.receiveShadow=!isDecal
          const mats=Array.isArray(o.material)?o.material:[o.material]
-         for(const m of mats)if(m){m.side=T.DoubleSide;m.needsUpdate=true}
+         for(const m of mats)if(m){
+           m.side=T.DoubleSide
+           if(isDecal){
+             m.transparent=true;m.depthWrite=false;m.alphaTest=.06
+             m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2
+             if(m.map){m.map.anisotropy=8;m.map.colorSpace=T.SRGBColorSpace}
+           }
+           m.needsUpdate=true
+         }
        }
      })
      // Hide all procedural tube airframe & gear meshes (keep lights/beacon intact)
@@ -200,10 +209,11 @@ export function makeJet(s){
      const glbBox=new T.Box3().setFromObject(model)
      model.position.y=localMinY-glbBox.min.y
      jet.add(model)
+     window.dispatchEvent(new Event('alien-air-mesh'))
    }
    const cached=glbCache.get(glbFile)
    if(cached)attach(cached)
-   else glbLoader.load('./glb/'+glbFile,gltf=>{glbCache.set(glbFile,gltf);attach(gltf)},undefined,()=>{})
+   else glbLoader.load('./glb/'+glbFile,gltf=>{glbCache.set(glbFile,gltf);attach(gltf)},undefined,e=>console.error('GLB_ERR',glbFile,e))
  }
  return jet
 }
