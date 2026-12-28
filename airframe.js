@@ -25,7 +25,7 @@ export function flightWindows(jet,s,rings){
  const edge=finish(material(0x555e66,.28,.72),'steel'),glass=finish(material(mask6?0x223b4d:whiteFrame?0x1b3042:0x06101b,mask6?.08:.07,mask6?.72:.55),'glass')
  const l=s.length,r=s.width/2,wide=s.idx===7,high=s.idx===8,bus=s.idx<=2||high
  // Boeing 787-10 Dreamliner uses 4 large clean panes on a sleek dolphin nose
- const contours=wide?[[.068,.092,0],[.078,.096,.48],[.092,.106,.71],[.110,.113,.84]]:
+ const contours=wide?[[.078,.092,0],[.085,.096,.44],[.095,.104,.64],[.109,.112,.76]]:
    high?[[.012,.028,0],[.027,.037,.74],[.044,.053,1.01],[.067,.068,1.15]]:
    s.idx===5?[[.038,.059,0],[.054,.074,.82],[.080,.091,1.34]]:
    [[.036,.056,0],[.045,.063,.64],[.062,.076,1.06],[.083,.093,1.36]]
