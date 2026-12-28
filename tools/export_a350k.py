@@ -77,8 +77,8 @@ for m in bpy.data.materials:
         bsdf.inputs['Roughness'].default_value = 0.24
         bsdf.inputs['Metallic'].default_value = 0.14
     elif 'glass' in nm:
-        bsdf.inputs['Base Color'].default_value = (0.08, 0.18, 0.28, 1.0)
-        bsdf.inputs['Roughness'].default_value = 0.06
+        bsdf.inputs['Base Color'].default_value = (0.04, 0.08, 0.13, 1.0) if 'cglass' in nm else (0.08, 0.18, 0.28, 1.0)
+        bsdf.inputs['Roughness'].default_value = 0.05
         bsdf.inputs['Metallic'].default_value = 0.72
     elif 'tire' in nm or 'rubber' in nm or 'tyre' in nm:
         bsdf.inputs['Base Color'].default_value = (0.06, 0.07, 0.09, 1.0)
@@ -158,11 +158,11 @@ for ob in joined:
     t0 = sum(len(p.vertices) - 2 for p in ob.data.polygons)
     total_tris_before += t0
     nm = ob.name.lower()
-    # Keep glass, mask, and fuselage super crisp!
-    if 'glass' in nm or 'mask' in nm:
-        ratio = 0.75
+    # Keep glass, cglass (cockpit glass!), mask, and fuselage crisp!
+    if 'cglass' in nm or 'glass' in nm or 'mask' in nm:
+        ratio = 0.85
     elif 'paint_white' in nm:
-        ratio = 0.35
+        ratio = 0.50
     elif t0 > 20000:
         ratio = 0.25
     elif t0 > 4000:
@@ -182,6 +182,41 @@ for ob in joined:
 
 print(f'Total tris: {total_tris_before} -> {total_tris_after}')
 print(f'Joined meshes (draw calls): {len(joined)}')
+
+# Add crisp, glossy, dark-tinted A350-1000 passenger cabin windows along both sides of the hull!
+import bmesh
+from math import cos, sin, pi
+hull_obj = next((o for o in joined if o.name == 'grp_paint_white'), None)
+if hull_obj:
+    # Build Y-indexed lookup of fuselage half-width X at window belt height Z ~= 0.55..0.75
+    band_pts = [(v.co.y, abs(v.co.x)) for v in hull_obj.data.vertices if 0.35 <= v.co.z <= 0.90 and abs(v.co.x) > 1.8 and abs(v.co.x) < 3.6]
+    def hull_x(y_val):
+        near = [x for y, x in band_pts if abs(y - y_val) < 0.7]
+        return (sum(near) / len(near)) if near else 2.97
+    mat_win = make_mat('CabinWindowGlass', (0.03, 0.07, 0.13, 1.0), rough=0.06, metal=0.78)
+    bm_w = bmesh.new()
+    # Skip the 4 door zones (measured from real A350-1000 door placement)
+    doors = [(-25.8, -23.0), (-11.5, -8.8), (11.2, 13.8), (25.6, 28.4)]
+    y_cur = -23.0
+    pitch = 0.80  # real A350 window pitch ~0.80m
+    wz, wy, wr = 0.66, 0.18, 0.13  # window center Z, half-height, half-width
+    while y_cur <= 27.6:
+        if not any(a <= y_cur <= b for a, b in doors):
+            hx = hull_x(y_cur) + 0.024
+            for side in (-1, 1):
+                ring = []
+                for k in range(10):
+                    ang = 2.0 * pi * k / 10
+                    ring.append(bm_w.verts.new((side * hx, y_cur + sin(ang) * wr, wz + cos(ang) * wy)))
+                bm_w.faces.new(ring if side > 0 else list(reversed(ring)))
+        y_cur += pitch
+    me_w = bpy.data.meshes.new('AlienAirCabinWindows')
+    bm_w.to_mesh(me_w)
+    bm_w.free()
+    ob_w = bpy.data.objects.new('AlienAirCabinWindows', me_w)
+    bpy.context.collection.objects.link(ob_w)
+    ob_w.data.materials.append(mat_win)
+    print(f'Added {len(me_w.polygons)} passenger cabin windows (1 merged draw call)')
 
 # Export clean binary GLB (no compression dependency needed in browser)
 bpy.ops.export_scene.gltf(
