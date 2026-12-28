@@ -91,9 +91,9 @@ export function makeJet(s){
      // Keep established 747-400 and A380-800 double-deck fuselage profiles
      return [(t-.5)*L,r*(1-.97*f**1.45)*Math.sqrt(1-n*n),r*(.59*f**1.8-.31*n**2),s.idx===7?1+.68*Math.min(1,t/.1)*Math.max(0,Math.min(1,(.405-t)/.125)):1.51,t]
    }
-   // Real airliner nose: smooth tapered radome with straighter belly and low nose tip
-   const fuller=Math.pow(Math.max(0,1-Math.pow(n,1.6)),.52)
-   const yNose=-.22*Math.pow(n,1.6)
+   // Matched to nose-profiles.json: lowered radome tip (-0.30*R) and sleek forward taper
+   const fuller=Math.pow(Math.max(0,1-Math.pow(n,1.65)),.54)
+   const yNose=-.24*Math.pow(n,1.5)
    return [(t-.5)*L,r*(1-.97*f**1.45)*fuller,r*(.59*f**1.8+yNose),1,t]
  }
  for(let i=0;i<=100;i++)rings.push(section(i/100))
