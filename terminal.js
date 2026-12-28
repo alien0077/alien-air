@@ -1,3 +1,4 @@
+import {concourse} from './reflected-light.js'
 import {displayBoard} from './docking.js'
 import * as T from 'three'
 function sheet(w,h,draw){
@@ -51,6 +52,7 @@ export function facade(group,hangar){
    }
  })
  const mat=new T.MeshPhongMaterial({map,shininess:hangar?6:42,emissiveMap:map,emissive:0xffdb96,emissiveIntensity:0})
+ if(!hangar)concourse(mat)
  ;(group.userData.facades??=[]).push(mat)
  return mat
 }

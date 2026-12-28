@@ -1,5 +1,6 @@
+import {project} from './aerial.js'
 import * as T from 'three'
-import concrete from './assets/materials/concrete.jpg'
+import concrete from './assets/materials/worn-slab.jpg'
 // Convert repeated painted boxes into one draw per surface.
 export function batchBoxes(group){
  const buckets=new Map()
@@ -20,11 +21,12 @@ export function batchBoxes(group){
    inst.computeBoundingSphere();group.add(inst)
  }
 }
-export function slab(group,mat){
+export function slab(group,mat,u){
  const map=new T.TextureLoader().load(concrete,()=>group.userData.version++)
  map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8
  mat.userData.extra=map
  mat.onBeforeCompile=shader=>{
+   project(shader,u)
    shader.uniforms.slab={value:map}
    shader.fragmentShader='uniform sampler2D slab;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
      #include <map_fragment>
@@ -34,8 +36,20 @@ export function slab(group,mat){
      float seam=1.-smoothstep(.001,.007+fwidth(tile.x)+fwidth(tile.y),min(edge.x,edge.y));
      float detail=1.-smoothstep(.03,.65,length(fwidth(tile)));
      float tone=fract(sin(dot(floor(tile),vec2(39.3,83.1)))*137.24);
-     vec3 grain=texture2D(slab,meters/9.).rgb;
-     diffuseColor.rgb*=mix(vec3(.9),.62+.58*grain+.09*tone-.27*seam,detail);
+     float coarse=texture2D(slab,meters/14.).r;
+     float grit=texture2D(slab,vec2(meters.y,-meters.x)/3.6).r;
+     float scuff=texture2D(slab,meters/63.).r;
+     float grain=clamp(1.+1.85*(coarse-.46)+1.16*(grit-.46)+.96*(scuff-.46),.53,1.37);
+     float joint=min(edge.x,edge.y);
+     float water=exp(-joint*20.)*smoothstep(.38,.54,1.-coarse);
+     float wear=1.-smoothstep(.018,.16,length(fwidth(tile)));
+     vec3 photo=ortho(vec3(.49));
+     float bare=1.-smoothstep(.03,.17,abs(diffuseColor.r-diffuseColor.b));
+     float strength=localBounds.z>1.?.66:.36;
+     vec3 paving=localBounds.z>1.?clamp(photo*photo,.062,.5):
+       diffuseColor.rgb*clamp(.46+photo*1.14,.65,1.37);
+     diffuseColor.rgb=mix(diffuseColor.rgb,paving,strength*bare);
+     diffuseColor.rgb*=mix(.9,(.92+.14*tone-.35*seam-.16*water)*mix(1.,grain,wear),detail);
    `)
  }
 }

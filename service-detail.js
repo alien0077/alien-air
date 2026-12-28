@@ -27,3 +27,36 @@ export function hoseMesh(hose,rubber,pts){
  const m=new T.Mesh(new T.TubeGeometry(curve,48,.061,10,false),rubber)
  hose.add(m)
 }
+
+// Match the visible wing surface after an asynchronous aircraft swap, rather
+// than tying the coupling to the height of a particular fuselage.
+export function fuelCoupling(jet,apron,hose,points,material){
+ let version=-1
+ return ()=>{
+   if(jet.children.length===version)return
+   version=jet.children.length
+   jet.updateWorldMatrix(true,true)
+   const skins=[]
+   for(const obj of jet.children)if(obj!==apron&&obj.visible)obj.traverseVisible(o=>{if(o.isMesh)skins.push(o)})
+   const ray=new T.Raycaster()
+   const up=new T.Vector3(0,1,0).transformDirection(apron.matrixWorld)
+   const point=new T.Vector3()
+   let contact=null
+   for(const z of [3.3,2.1,1.2,0,-1.4,-2.5]){
+     point.set(1.5,1,z);hose.localToWorld(point)
+     ray.set(point,up)
+     const hit=ray.intersectObjects(skins,false).find(h=>h.distance>1.4&&h.distance<10)
+     if(hit){contact=hose.worldToLocal(hit.point);break}
+   }
+   for(const m of [...hose.children]){m.geometry.dispose();m.removeFromParent()}
+   hose.userData.connected=!!contact
+   if(!contact)return
+   const {x,y,z}=contact
+   hoseMesh(hose,material,[...points.slice(0,-1),[x,y-.55,z],[x,y-.12,z]])
+   for(const [radius,h,offset] of [[.106,.24,.16],[.171,.089,.047]]){
+     const coupling=new T.Mesh(new T.CylinderGeometry(radius,radius,h,16),material)
+     coupling.position.set(x,y-offset,z)
+     hose.add(coupling)
+   }
+ }
+}

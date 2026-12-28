@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alien Air ｜ 雕像近看</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1921;color:#f1f4f2;font:16px/1.6 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:4vw}h1{font-size:clamp(28px,4vw,56px);margin:.12em 0}h2{margin:0;font-size:24px}header{padding-bottom:1.5em}p{color:#b7cace;margin:.35em 0 1em}section{padding:2em 0;border-top:1px solid #35515a}small{color:#85e1cc;letter-spacing:.15em}div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px}a{color:#86e7db;text-decoration:none}div a{grid-column:span 2;color:#acbfc4;font-size:14px}div a:nth-child(-n+2){grid-column:span 4}img{display:block;width:100%;border-radius:6px;margin-bottom:5px}a:hover{color:white}a:focus-visible img,a:hover img{outline:2px solid #80e5d1}footer{padding:1em 0;font-size:13px;color:#b7cace}@media(max-width:760px){div a:nth-child(-n+2){grid-column:span 8}div a{grid-column:span 4}div{gap:7px}}
+</style>
+<main>
+<header><small>ALIEN AIR　/　景點導覽</small><h1>雕像近看</h1><p>每座雕像前兩張是遊戲畫面，下方是同一組模型在固定光源下的細節。點圖可看原尺寸。</p></header>
+<script>
+for(const [id,place,title,note] of [
+ ['sphinx','埃及　吉薩','獅身人面像','從側面看下顎和頸部的落差，再沿著頭巾的刻紋找到耳廓。'],
+ ['rio','巴西　里約熱內盧','基督像','胸前有一顆浮雕聖心。披風斜跨下襬，露出下方的直褶。'],
+ ['liberty','美國　紐約','自由女神像','七道冠芒下方是一排拱窗。轉到側面，可以看見額前捲髮和耳後髮髻。']
+]){
+ const group=document.createElement('section')
+ group.innerHTML='<small>'+place+'</small><h2>'+title+'</h2><p>'+note+'</p><div></div>'
+ for(const [key,label] of [['Wide','遊戲全景'],['Close','遊戲特寫'],['front','正面'],['profile','側面'],['feature',{sphinx:'夢碑與雙爪',liberty:'火炬',rio:'手掌與袖口'}[id]],['full','全貌']]){
+   const a=document.createElement('a'),img=document.createElement('img')
+   a.href=img.src=id+'-'+key+'.jpg';img.alt=title+'・'+label
+   a.append(img,label);group.querySelector('div').append(a)
+ }
+ document.querySelector('main').append(group)
+}
+</script>
+<footer>依照片觀察建模，尺寸與地形經簡化。獅身人面像局部紋理使用 <a href="https://commons.wikimedia.org/wiki/File:Head_of_the_Great_Sphinx_-_2010_(1620).jpg">turizm-art 攝影</a>，經縮放、調色與曲面映射，授權為 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。</footer>
+</main></html>

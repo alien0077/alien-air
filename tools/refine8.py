@@ -405,7 +405,7 @@ for side in (-1,1):
  block('Side quarry floor','c0a274',side*13.8,-.65,2.0,6.5,1.05,68.0,.25)
 
 # Write independent compressed-on-build chunks using the existing indexed layout.
-catalog={}
+catalog=json.loads((path/'detail8.json').read_text())
 for name,parts in assets.items():
  scale=2 if name=='limestone' else 1
  verts={};ix=[]

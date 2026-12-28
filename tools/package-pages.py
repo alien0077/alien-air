@@ -19,6 +19,16 @@ for file in ['flight.css', 'sim.js']:
         raise ValueError('Stale entry point for ' + file)
 assets = set(re.findall(r'"(?:\./)?((?:maps|media)/[a-zA-Z0-9_.-]+\.(?:jpg|gz|bin|webp|mp3))"', js))
 names.update(assets)
+# Dynamic GLTFLoader URLs are assembled by the fleet and landmark selectors.
+models = json.loads((root / 'assets/scene-models.json').read_text())
+paths = ['glb/' + item for item in models['fleet']]
+paths += ['glb/landmarks/' + item + '.glb' for item in models['landmarks']]
+for name in set(paths):
+    if not re.fullmatch(r'glb/(?:landmarks/)?[a-z0-9_-]+\.glb', name):
+        raise ValueError(name)
+    if (root / 'assets' / name).read_bytes() != (site / name).read_bytes():
+        raise ValueError('Stale model ' + name)
+    names.add(name)
 for ext in ['.webp', '.mp3', '.jpg']:
     if not any(a.startswith('media/') and a.endswith(ext) for a in assets):
         raise ValueError('No bundled media for ' + ext)

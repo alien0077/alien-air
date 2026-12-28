@@ -4,14 +4,35 @@
 
 [第八版前後畫面](preview/flight8.html)　·　[驗收與限制](preview/第八版驗收.md)　·　[網站目錄](docs/)　·　[圖資授權](docs/LICENSES.txt)
 
+## 城市、街景與地勤
+
+- [開啟本機比對圖庫](preview/scenery/index.html)　可選觀光區域、機場、街景與航廈、地勤與車輛。有舊版畫面的地點可左右拖曳比較。
+- 按 6 進入俯瞰，雙擊一般建築拉近，拖曳旋轉，滾輪縮放。再按 6 回到俯瞰。按 U 選完整航班，在整備時切換地勤鏡頭，點畫面放大。
+- 內建 21 個觀光區域及 33 座機場有區域底圖。影像年份、解析度和建物資料完整度各異。建築窗框、街道配件、地勤人物與車輛依參考資料建模，部分場景仍使用 2016 年影像。自選全球機場採用不同的產生流程。
+- 安裝專案依賴及 Chrome 後執行 `npm run test:scenery` 重新拍攝並產生圖庫。舊版截圖只從本機現有備份讀取，測試不覆寫它們。詳見 [場景驗收規範](AGENTS.md)。
+
 ## 第八版操作
 
-- **第一次玩**　按 J 選「古夫金字塔與獅身人面像」，飛機會從空中自動飛越。按 6 俯瞰，點景點卡上的名稱切換吉薩地標。拖曳小模型可轉動，點標題可展開或收合。按 1 看機尾，2 進入座艙。
+- **第一次玩**　按 J 選「古夫金字塔與獅身人面像」，飛機會從空中自動飛越。按 6 俯瞰，點景點卡上的名稱切換吉薩地標。點「獅身人面像」後可選「人面特寫」、「全景」或「實景照」。在主畫面拖曳旋轉鏡頭、滾輪縮放。拖曳小模型可轉動，點標題可展開或收合。按 1 看機尾，2 進入座艙。
 - **選機場**　按 U 從 33 座機場挑選起點與終點，或單練起飛、進場。自由航線仍從跑道出發。降落成功並停穩後，點擊副駕駛覆誦，解除停車煞車，給滑行推力。跟隨引導線靠位，再依提示關車、關防撞燈與安全帶燈、開艙結算。23 座新增機場使用模擬 S1 機位。部分航程超過所選飛機的遊戲限制，請換機型或縮短航程。
 - **練習完整流程**　按 U → 完整航班，可選原有 18 個方向，練習派遣、整備、後推、覆誦、滑行與停機結算。按 N 查看導航，L 開關引導線，O 開啟世界探索。在駕駛艙也能使用這些快捷鍵。
 - **查看輪胎**　六自由度模式接地後，開啟系統頁，選 TYRE，再選前輪或各主起落架。
 - **調整效能**　飛行設定可選動態解析度或固定解析度。畫面不順時可先把畫質改為標準或省電。
 - **首次載入**　內建場景採分檔讀取。網路部署後，切換到未快取的區域需要連線。Mac 已備妥整個 docs 目錄時，內建機場和景點可離線使用。自選全球座標另需連網。
+
+## 雕像特寫
+
+- 按 O 進入世界探索，選里約熱內盧、紐約或吉薩。在景點卡點「雕像特寫」或「人面特寫」，拖曳主畫面可轉到側面，用「全景」回到全身視角。手機上先點景點名稱展開卡片。
+- 吉薩參考[斷鼻與頭巾正面](https://curiosmos.com/here-are-10-striking-close-up-images-of-the-great-sphinx-of-egypt/)及[下顎與耳廓側面](https://commons.wikimedia.org/wiki/File:Giza_Plateau_-_Great_Sphinx_-_head_side_closeup.JPG)。局部紋理來源另列於圖資說明。
+- 里約依[基督像面部](https://commons.wikimedia.org/wiki/File:Detail,_Christ_the_Redeemer_statue.JPG)和[正面全身](https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio.jpg)調整髮線、聖心、雙手與披風。[蒂茹卡國家公園](https://parquenacionaldatijuca.rio/locais/corcovado/)記載山頂海拔 704 公尺，遊戲以這個高度補足原始高程網格缺少的山尖，附近坡度為估算。
+- 紐約依[冠冕側面和火炬](https://elpais.com/elviajero/2025-03-02/guia-practica-para-visitar-la-estatua-de-la-libertad.html)和[正面衣褶](https://www.terra.com.br/diversao/arte-e-cultura/a-pintura-da-estatua-da-liberdade-que-foi-vetada-em-exposicao-para-nao-irritar-trump%2C20898fd71b675d282d2c41832bcd7a77g6nss6m6.html)調整冠芒、拱窗、捲髮、袖口和火炬。臉部、冠冕與髮髻由 Blender 匯出，其餘結構由 `harbor-models.js` 和 `robe.js` 建立。
+- 用 Blender 依序執行 `tools/giza.py`、`tools/christ.py`、`tools/liberty_head.py` 可重建幾何。各腳本會更新對應的原檔、二進位模型和共用索引。執行 `npm run build:pages` 後，依序執行 `node tools/portrait-views-test.js` 與 `node tools/sculptures-test.js` 更新[模型與遊戲畫面圖集](preview/sculptures/index.html)。
+
+## 吉薩與區域材質
+
+- [吉薩前後畫面及實景參考](preview/giza/index.html) · [獅身人面像 Blender 原檔](assets/models/Giza.blend) · [建模腳本](tools/giza.py)
+- 進入吉薩後才載入雕像和頭部照片。主場景與導覽卡使用相同的近景幾何。距離約 580 公尺切換遠景，離開時有緩衝區。石像、地形修整、墓區牆高與斷面均為模擬。照片作者與材質授權見 [圖資說明](assets/credits.md)。
+- 各區域可用的衛星影像參與屋頂著色。顏色取自所在位置，並非逐棟建築實拍。舊版紀錄圖保留原樣。請由 Mac 啟動器開啟目前版本。
 
 ## 靜態網站
 

@@ -387,3 +387,8 @@
 @media(max-width:610px){#content .gallery{grid-template-columns:1fr}#content .gallery button{height:76px}#content .gallery .guideIcon{width:106px}#content .tourList .guideIcon{display:none}}
 .paper .releaseHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid #167e8160;letter-spacing:.08em;font-weight:600}
 .paper .releaseHead svg{width:144px;height:auto}
+#gizaTools{display:flex;padding:7px 9px 0;gap:4px}
+#gizaTools button{color:#a6f9e6;flex:1;white-space:nowrap;font-size:11px;padding:5px 2px;border-radius:6px;background:#245062}
+#gizaTools button:hover{color:#09222c;background:#74f0d3}
+#gizaReference{width:100%;display:block;object-fit:cover;height:176px;object-position:center 55%}
+@media(max-width:650px){#gizaTools{padding:4px;gap:2px}#gizaTools button{font-size:10px}}

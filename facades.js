@@ -1,13 +1,6 @@
 // Four bands of 16 structural bays by 12 storeys. Every bay is about 3 m.
 // The footprint and elevation are derived from the map. Finishes are inferred.
 const bays=16,rows=12
-export function facadeUV(uv,width,levels,x,z){
- const hash=Math.abs(Math.round(31*x+73*z))
- const kind=levels>=10?2:levels<=2&&width>=10?3:hash%2
- const base=(kind*bays+hash%3)/(bays*4),u=base+Math.min(bays-2,Math.max(1,width))/(bays*4)
- const v=(hash%rows)/rows,h=v+levels/rows
- uv.push(base,v,u,v,u,h,base,h)
-}
 export function paintWalls(day,lit){
  const a=day.getContext('2d'),b=lit.getContext('2d')
  let seed=716

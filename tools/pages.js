@@ -66,13 +66,12 @@ if(!html.includes('flight.css')||!html.includes('sim.js'))throw Error('missing b
 fs.writeFileSync(out+'index.html',html)
 fs.writeFileSync(out+'.nojekyll','')
 fs.writeFileSync(out+'LICENSES.txt',read('node_modules/three/LICENSE')+'\n'+read('assets/credits.md')+'\n'+read('assets/terrain-attribution.md'))
-if(fs.existsSync('assets/glb')){
- fs.mkdirSync(out+'glb',{recursive:true})
- for(const f of fs.readdirSync('assets/glb'))if(f.endsWith('.glb'))fs.copyFileSync('assets/glb/'+f,out+'glb/'+f)
- if(fs.existsSync('assets/glb/landmarks')){
-  fs.mkdirSync(out+'glb/landmarks',{recursive:true})
-  for(const f of fs.readdirSync('assets/glb/landmarks'))if(f.endsWith('.glb'))fs.copyFileSync('assets/glb/landmarks/'+f,out+'glb/landmarks/'+f)
- }
+// Copy only the active aircraft and approved landmarks, never source candidates.
+const models=json('assets/scene-models.json')
+fs.mkdirSync(out+'glb/landmarks',{recursive:true})
+for(const path of new Set([...models.fleet,...models.landmarks.map(id=>'landmarks/'+id+'.glb')])){
+ if(!/^(?:landmarks\/)?[a-z0-9_-]+\.glb$/.test(path))throw Error('Invalid GLB path '+path)
+ fs.copyFileSync('assets/glb/'+path,out+'glb/'+path)
 }
 console.log('regions',rows.length,'airfields',Object.keys(fieldMap).length,'meshes',Object.keys(modelMap).length)
 for(const f of ['index.html','flight.css','sim.js']){

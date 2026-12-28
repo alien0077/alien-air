@@ -28,7 +28,13 @@ try{
  p.setDefaultTimeout(90000)
  p.on('pageerror',e=>{console.log('ERROR',e.message.slice(0,160),e.stack?.slice(0,290));errors.push(e)})
  p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.type(),m.text().slice(0,128))})
- p.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:'+server.address().port+'/Flight/'))external.push(r.url())})
+ const origin='http://127.0.0.1:'+server.address().port
+ p.on('request',r=>{
+   const url=new URL(r.url())
+   // Embedded GLB images are decoded via same-origin, in-memory blob URLs.
+   if(url.protocol==='blob:'&&url.origin===origin)return
+   if(!r.url().startsWith(origin+'/Flight/'))external.push(r.url())
+ })
  p.on('requestfailed',r=>console.log('failed',r.url().slice(0,120)))
  const snap=async key=>{await p.waitForTimeout(450);await p.screenshot({path:'preview/rev8/site/'+key+'.jpg',quality:93});console.log('shot',key)}
  const ready=async()=>{await p.waitForSelector('#streamStatus',{state:'hidden'});await p.waitForTimeout(850)}
@@ -60,7 +66,18 @@ try{
  await p.locator('[data-point="giza"]').click()
  await snap('giza')
  await p.locator('[data-point="sphinx"]').click()
- await p.waitForSelector('[data-point="sphinx"][aria-pressed=true]');await snap('sphinx')
+ await p.waitForSelector('[data-point="sphinx"][aria-pressed=true]')
+ await p.waitForSelector('#sight canvas[data-sculpture="true"]')
+ await snap('sphinx')
+ await p.click('#gizaClose')
+ await p.click('#gizaPhoto')
+ await p.locator('#gizaReference').evaluate(img=>img.decode())
+ await snap('sphinx-photo')
+ await p.click('#gizaPhoto')
+ await p.click('#gizaWide')
+ for(const id of ['gizaRoyal-','glb/landmarks/sphinx.glb','giza-portrait-']){
+   assert(records.some(([k])=>k.includes(id)),id)
+ }
  for(const [i,key] of [[1,'dubai'],[7,'opera'],[8,'liberty'],[10,'wall'],[20,'taipei']]){
    await p.click('#world');await click(i<9?i+13:key==='wall'?2:12)
    await ready();await p.click('[data-cmd="v5"]');await snap(key)

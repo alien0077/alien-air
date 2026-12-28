@@ -1,3 +1,4 @@
+import sceneModels from './assets/scene-models.json' with {type:'json'}
 import {paintName} from './brand.js'
 import {wingFinish} from './wing-finish.js'
 import {finish} from './finish.js'
@@ -13,7 +14,7 @@ import {D} from './physics.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const glbLoader=new GLTFLoader()
 const glbCache=new Map()
-const GLB_FILES={0:'a350k.glb',1:'a21n.glb',2:'a350k.glb',3:'b3xm.glb',4:'b37m.glb',5:'b78x.glb',6:'b779.glb',7:'b744.glb',8:'a388.glb'}
+const GLB_FILES=sceneModels.fleet
 export function mesh(parent,geo,mat,x=0,y=0,z=0){
  const obj=new T.Mesh(geo,mat)
  parent.add(obj);obj.position.set(x,y,z);return obj
@@ -204,7 +205,7 @@ export function makeJet(s){
        }
      })
      // Hide all procedural tube airframe & gear meshes (keep lights/beacon intact)
-     for(const c of [...jet.children])if(c!==beacon&&!lights.includes(c))c.visible=false
+     for(const c of [...jet.children])if(c!==beacon&&c!==jet.userData.apron?.root&&!lights.includes(c))c.visible=false
      // Align GLB wheel bottoms to local runway datum (measured at origin before world placement!)
      const glbBox=new T.Box3().setFromObject(model)
      model.position.y=localMinY-glbBox.min.y

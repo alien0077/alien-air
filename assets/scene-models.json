@@ -1,0 +1,19 @@
+{
+  "fleet": [
+    "a350k.glb",
+    "a21n.glb",
+    "a350k.glb",
+    "b3xm.glb",
+    "b37m.glb",
+    "b78x.glb",
+    "b779.glb",
+    "b744.glb",
+    "a388.glb"
+  ],
+  "landmarks": [
+    "sphinx",
+    "taj",
+    "athens",
+    "angkor"
+  ]
+}

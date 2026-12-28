@@ -1,4 +1,4 @@
-import {robe} from './robe.js'
+import {robe,torchFlame} from './robe.js'
 import * as T from 'three'
 export function harbor(id,{near,add,box,beam,oval,shaft},skipHead=false){
  if(id==='liberty'){
@@ -54,19 +54,23 @@ export function harbor(id,{near,add,box,beam,oval,shaft},skipHead=false){
      beam(mint,[2.4*Math.sin(a),78.55,.15+2.35*Math.cos(a)],[6.2*Math.sin(a),81.05,.15+5.4*Math.cos(a)],.36,.03,8)
    }
    }
-   beam(patina,[-4.5,71,0],[-7.5,77,0],3.0,1.9)
-   beam(edge,[-7.5,77,0],[-8.8,85,1.5],1.38,.88)
+   if(!near)beam(patina,[-4.5,71,0],[-7.5,77,0],3.0,1.9)
+   else beam(0x699986,[-4.65,70,0],[-7.5,77,0],2.05,1.24,24)
+   beam(near?0x79aa92:edge,[-7.36,76.1,-.16],[-8.8,85,1.5],1.48,.88,near?24:8)
    oval(mint,-8.8,85,1.5,1.12,1.5,1.08)
    // Detailed torch handle, balcony collar, railing, and 24K gold sculpted multi-tongue flame (replaces egg)
    shaft(patina,-8.8,86.1,1.5,.74,.96,5.8,14)
-   shaft(gold,-8.8,89.0,1.5,1.88,2.25,.85,18)
-   shaft(mint,-8.8,89.7,1.5,2.15,2.15,.55,18)
-   beam(gold,[-8.8,89.9,1.5],[-8.2,93.8,1.55],1.12,.06,12)
-   beam(gold,[-8.3,90.1,1.8],[-7.6,92.9,1.9],.78,.05,10)
-   beam(gold,[-9.2,90.1,1.2],[-8.6,93.1,1.1],.72,.05,10)
-   beam(gold,[-8.9,90.2,1.95],[-8.5,92.4,2.1],.54,.04,8)
+   if(!near)shaft(patina,-8.8,88.1,1.5,.94,1.85,2.6,18)
+   shaft(mint,-8.8,89.7,1.5,1.61,1.52,.32,24)
+   if(near)torchFlame(add,gold)
+   else beam(gold,[-8.8,89.77,1.5],[-8.2,93.3,1.55],1.29,.06,12)
    beam(patina,[4.5,72,0],[7,65,1],2.5,1.85)
    box(mint,5.8,69.1,3.25,4.2,7.4,.95).rotation.z=-.32
+   if(near){
+     for(const [u,v,w,h] of [[0,3.49,3.96,.11],[0,-3.49,3.96,.11],[-1.92,0,.11,7],[1.92,0,.11,7]]){
+       box(0x79aa92,5.8+.949*u+.315*v,69.1-.315*u+.949*v,3.74,w,h,.09).rotation.z=-.32
+     }
+   }
    beam(edge,[7,65,1],[4.9,68,4],1.5,.95)
  }else if(id==='bridge'){
    const steel=0x43525b

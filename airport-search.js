@@ -34,7 +34,7 @@ export async function downloadScene(x,y,signal,report,r,fine=false){
 }
 export function chooseAirport(show,button,start){
  const $=id=>document.getElementById(id)
- show('全球機場　／　跑道練習','<p>'+ports.length.toLocaleString()+' 座機場。可查詢 ICAO、IATA 和英文名稱。</p><div id="portForm"><label>搜尋<input id="portQuery" placeholder="RJTT、HND 或 Tokyo" autocomplete="off"></label><label>機場<select id="portList"></select></label><label>跑道<select id="stripList"></select></label></div><p id="stripDesc"></p><label><input type="checkbox" id="fine"> 加載機場與進場近景（最多 25 張 EOX 圖磚）</label><p>連網讀取 EOX、AWS 與 OpenFreeMap。跑道依入口座標及可用長度建模，標線和燈光為模擬。此處不含完整航班與地勤。</p><div class="picker">'+button('arrival','連網練習進場')+button('departure','連網練習起飛','')+'</div><p id="stripStatus" role="status"></p>',{arrival:()=>launch('land'),departure:()=>launch('takeoff')})
+ show('全球機場　／　跑道練習','<p>'+ports.length.toLocaleString()+' 座機場。可查詢 ICAO、IATA 和英文名稱。</p><div id="portForm"><label>搜尋<input id="portQuery" placeholder="RJTT、HND 或 Tokyo" autocomplete="off"></label><label>機場<select id="portList"></select></label><label>跑道<select id="stripList"></select></label></div><p id="stripDesc"></p><label><input type="checkbox" id="fine" checked> 加載機場與進場近景（最多 25 張 EOX 圖磚）</label><p>連網讀取 EOX、AWS 與 OpenFreeMap。跑道依入口座標及可用長度建模，標線和燈光為模擬。此處不含完整航班與地勤。</p><div class="picker">'+button('arrival','連網練習進場')+button('departure','連網練習起飛','')+'</div><p id="stripStatus" role="status"></p>',{arrival:()=>launch('land'),departure:()=>launch('takeoff')})
  const query=$('portQuery'),sel=$('portList'),strip=$('stripList')
  const controls=document.querySelectorAll('#portForm input,#fine,#portForm select,#content [data-id]')
  const disable=b=>controls.forEach(e=>e.disabled=b)

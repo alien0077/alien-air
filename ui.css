@@ -148,13 +148,13 @@ button:disabled{opacity:.5}
 @media(max-width:1350px){#views button{padding-left:11px;padding-right:11px}}
 @media(min-width:1251px){.tools #routes{width:76px;border-radius:22px}#routes:after{content:"航線";font-weight:600}}
 @media(min-width:1021px) and (max-width:1320px){#views button{padding:9px}}
-@media(max-width:420px){#views button{padding:5px}#brand{display:none}#views{left:0}header{justify-content:flex-end}}
+
 @media(max-width:358px){#views button{padding:3px}.tools button{width:26px;height:26px}}
-@media(max-width:420px){
+@media(max-width:480px){
  #brand{display:flex}header{justify-content:space-between}#views{left:34px}
  #views button{padding:4px}
 }
-@media(max-width:375px){
+@media(max-width:390px){
  #views{padding:3px;gap:0}#views button{padding:3px}
  .tools{gap:2px}.tools button{width:26px;height:26px}
 }

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alien Air · 場景比對</title>
+<style>
+*{box-sizing:border-box}body{background:#0b171f;color:#edf5f8;font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1160px;padding:18px 4vw}header,nav,footer,#compare{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(20px,3vw,30px);margin:0}small,p{color:#adc1cd;font-size:14px}b,a{color:#77e6d8}nav{margin:16px 0}select,button{font:inherit;border:1px solid #415767;border-radius:7px;background:#112732;color:inherit;padding:.48em .7em;max-width:100%;cursor:pointer}button:hover{background:#204456}#scene{flex:1;min-width:160px}
+figure{position:relative;margin:0;overflow:hidden;border-radius:9px;background:#132934}img{width:100%;display:block}#old,#line{position:absolute;inset:0;height:100%;pointer-events:none}#line{background:#edffff;box-shadow:0 0 4px #000;width:2px}#compare{margin-top:14px;font-size:14px;color:#b9d5de}input{flex:1;min-width:80px;accent-color:#72e1ca;cursor:ew-resize}footer{font-size:14px;margin:8px 0}footer a{margin-right:8px}p{margin:10px 0}hr{border:0;border-top:1px solid #263c47}[hidden]{display:none!important}
+</style>
+<header><h1><b>Alien Air</b>　場景比對</h1><small id="count"></small></header>
+<nav><select id="group" aria-label="分類"></select><select id="scene" aria-label="選擇畫面"></select><button id="prev" aria-label="上一張">←</button><button id="next" aria-label="下一張">→</button></nav>
+<figure><img id="now" alt=""><img id="old" alt="更新前"><span id="line"></span></figure>
+<div id="compare"><span>上版</span><input aria-label="左右拖動分隔線" type="range" value="35" min="0" max="100"><span>新版</span></div>
+<p id="info"></p>
+<footer><a id="large" target="_blank">開啟新版原圖 ↗</a><a id="original" target="_blank">開啟初版原圖 ↗</a><a href="../../assets/credits.md">圖資與模型來源</a></footer>
+<hr><p>畫面取自遊戲引擎。地圖含衛星影像或航照，建築外觀、人物與作業動作為模擬。玻璃使用通用實拍環境反射。滑桿可對照上版同鏡位。初版另開，拍攝角度可能不同。</p>
+<script>
+const shots=/*SCENES*/
+const el=id=>document.getElementById(id)
+const group=el('group'),scene=el('scene'),slider=document.querySelector('input')
+const groups=['觀光區域','內建機場','各區近景','各機場航廈','街景與航廈','地勤與車輛']
+for(const g of groups)group.add(new Option(g+'  ·  '+shots.filter(x=>x.group===g).length,g))
+function slide(){
+ el('old').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)'
+ el('line').style.left=slider.value+'%'
+}
+function show(id){
+ const s=shots.find(x=>x.id===id)||shots.find(x=>x.id==='taipei')
+ group.value=s.group
+ scene.replaceChildren()
+ for(const x of shots.filter(x=>x.group===s.group))scene.add(new Option(x.name+(x.before?'　⇆':''),x.id))
+ scene.value=s.id
+ el('count').textContent=(scene.selectedIndex+1)+' / '+scene.length+'　'+s.group
+ el('info').textContent=s.info
+ el('now').alt=s.name
+ el('large').href=el('now').src=s.file
+ el('compare').hidden=el('line').hidden=el('old').hidden=!s.before
+ if(s.before)el('old').src=s.before
+ el('original').hidden=!(s.before||s.old)
+ if(!el('original').hidden)el('original').href=s.before||s.old
+ slide()
+}
+function choose(id){location.hash=id}
+function move(d){choose(scene.options[(scene.selectedIndex+d+scene.length)%scene.length].value)}
+el('prev').onclick=()=>move(-1)
+el('next').onclick=()=>move(1)
+group.onchange=()=>choose(({觀光區域:'taipei',內建機場:'tpe'})[group.value]||shots.find(s=>s.group===group.value).id)
+scene.onchange=()=>choose(scene.value)
+slider.oninput=slide
+window.onhashchange=()=>show(location.hash.slice(1))
+window.onhashchange()
+</script>
+</html>

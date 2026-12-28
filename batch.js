@@ -1,6 +1,6 @@
 // One draw per paint finish. Preserve independent joints and Blender LODs.
 import * as T from 'three'
-export function bakeAirframe(root,moving){
+export function bakeAirframe(root,moving,mapped=false){
  const joints=new Set(moving.map(p=>p.a))
  const byMaterial=new Map(),lines=[]
  root.updateMatrixWorld(true)
@@ -10,7 +10,7 @@ export function bakeAirframe(root,moving){
      if(obj.isGroup){
        if(!moving.some(p=>p.strut===obj||p.door===obj))visit(obj)
      }else if(obj.isLine)lines.push(obj)
-     else if(obj.isMesh&&!obj.material.map&&obj.material.isMeshStandardMaterial){
+     else if(obj.isMesh&&(!obj.material.map||mapped&&obj.geometry.attributes.uv)&&obj.material.isMeshStandardMaterial){
        if(!byMaterial.has(obj.material))byMaterial.set(obj.material,[])
        byMaterial.get(obj.material).push(obj)
      }
@@ -19,10 +19,11 @@ export function bakeAirframe(root,moving){
  visit(root)
  for(const [mat,parts] of byMaterial){
    if(parts.length<2)continue
-   const pts=[],normals=[],indices=[]
+   const pts=[],normals=[],indices=[],uv=[]
    for(const part of parts){
      const g=part.geometry,base=pts.length/3
      g.applyMatrix4(part.matrixWorld)
+     if(mat.map)for(const v of g.attributes.uv.array)uv.push(v)
      for(const v of g.attributes.position.array)pts.push(v)
      for(const v of g.attributes.normal.array)normals.push(v)
      for(let i=0;i<(g.index?.count??g.attributes.position.count);i++)indices.push(base+(g.index?g.index.array[i]:i))
@@ -30,6 +31,7 @@ export function bakeAirframe(root,moving){
    }
    const g=new T.BufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+   if(uv.length)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
    g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));g.setIndex(indices)
    root.add(new T.Mesh(g,mat))
  }

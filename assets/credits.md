@@ -119,9 +119,9 @@ https://creativecommons.org/publicdomain/zero/1.0/
 來源：Sketchfab 公開模型，已依授權去除原航空公司塗裝並套用 Alien Air 配色整合至遊戲中。
 
 Landmarks 3D Models (`assets/glb/landmarks/*.glb`):
-- CC BY 衍生減面整合（貼圖縮放至 <=1024px 並對齊實機公尺尺寸）：Great Sphinx of Giza (`sphinx.glb`), Taj Mahal (`taj.glb`), Abu Simbel (`abusimbel.glb`, 免費簡化版), Parthenon (`athens.glb`), Machu Picchu (`inca.glb`)。來源：Sketchfab CC BY 公開模型。
-- 原創 Blender 重建（避免使用 CC BY-NC 素材）：Angkor Wat (`angkor.glb`) 由 `tools/build_nc_landmarks.py` 全程以程式幾何原創建立，未複製任何 CC BY-NC 網格或貼圖。
-- 自由女神像、雪梨歌劇院、里約基督像（`christRio`）、佩特拉卡茲尼神殿（`petraTreasury`）：沿用專案既有自建雕塑與幾何模型（因對應外部檔為大面積航照雜訊、面朝側邊或 CC BY-NC 授權）。
+- CC BY 衍生減面整合（貼圖縮放至 <=1024px 並對齊實機公尺尺寸）：Great Sphinx of Giza (`sphinx.glb`), Taj Mahal (`taj.glb`，已移除基座前側浮雕字樣), Parthenon (`athens.glb`)。來源：Sketchfab CC BY 公開模型。
+- 原創 Blender 重建（避免使用 CC BY-NC 素材）：Angkor Wat (`angkor.glb`) 由 `tools/build_nc_landmarks.py` 全程以程式幾何原創建立並調暗砂岩色澤，未複製任何 CC BY-NC 網格或貼圖。
+- 自由女神像、雪梨歌劇院、里約基督像（`christRio`）、佩特拉卡茲尼神殿（`petraTreasury`）、阿布辛貝大神殿（`abuSimbel`）、馬丘比丘（程序梯田與石造聚落）：沿用專案既有自建雕塑與幾何模型（原外部檔為大面積航照雜訊、面朝側邊、免費版過薄、山脊懸浮或 CC BY-NC 授權）。
 
 城市與機場近景
 新增機場航廈、機庫、空橋、塔台及停機位置取自 © OpenStreetMap contributors。assets/airport-structures.json 與合併後的 field 分檔依 ODbL 1.0 提供。
@@ -138,3 +138,12 @@ https://polyhaven.com/a/concrete_tile_facade
 https://www.triplegangers.com/ · https://www.ir-ltd.net/
 https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
 https://creativecommons.org/licenses/by/3.0/
+
+近景造型參考（僅觀察照片，未將下列照片包入遊戲）
+臺北街道 https://commons.wikimedia.org/wiki/File:Sec._1,_Hankou_Street,_Zhongzheng_District,_Taipei_City_(Taiwan).JPG
+臺北南山廣場 https://commons.wikimedia.org/wiki/File:Taipei_Nan_Shan_Plaza_-_Ground_View_of_Main_Tower.jpg
+桃園第二航廈外部結構 https://commons.wikimedia.org/wiki/File:Taoyuan_Airport_Terminal_2_outside_space_frames_20060725.jpg
+第二航廈鳥瞰 https://commons.wikimedia.org/wiki/File:Taoyuan_International_Airport_2nd_Terminal_Birdview_20130928.jpg
+行李地勤 https://commons.wikimedia.org/wiki/File:BaggagehandlerLAS.JPG
+後推車與拖桿 https://commons.wikimedia.org/wiki/File:Pushback_tug_carrying_a_towbar.JPG
+機場餐車 https://commons.wikimedia.org/wiki/File:SATS_Food_Catering_Truck_At_Changi_Airport.jpg

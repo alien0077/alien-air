@@ -1,3 +1,6 @@
+import {prepareModel} from './models.js'
+import {photoStatus} from './reflected-light.js'
+window.probeStatus=photoStatus
 window.sampleScene=async (key)=>{
  const u={pitch:0,roll:0,yaw:0},city=key==='cruise',approach=key==='approach',tour=['opera','giza','liberty','taipei','sphinx'].includes(key)
  const dest=city?'kumamoto':approach?'lax':key==='sphinx'?'giza':tour?key:'tpe'
@@ -73,7 +76,7 @@ window.charterStage=async stop=>{
  stations.draw();guidance(s);stamp=''
  return [s.ops.phase,s.ops.b.stand,s.ops.r.total-s.ops.r.at,s.spd,s.score]
 }
-window.hasCarving=()=>w.group.userData.landmarks.find(m=>m.id==='sphinx').lod.levels[0].object.children.some(m=>m.geometry?.index.count===30774*3)
+window.hasCarving=()=>w.group.userData.landmarks.find(m=>m.id==='sphinx').lod.levels[0].object.children.some(m=>m.name==='Giza portrait'&&m.geometry.index.count>200000)
 // Exercise every livery from both sides without touching flight parameters.
  window.brandScene=async(idx,side)=>{
  const field=ports.find(p=>p[0]==='tpe')
@@ -104,4 +107,114 @@ window.fleetView=async(idx,mode='ext')=>{
  paused=true;stamp=''
  await w.group.userData.ready
  return s.model
+}
+
+window.gizaAngle=(scale,heading,alt)=>{zoom=scale;yaw=heading;tilt=alt;stamp=''}
+
+// Inspection bundle only. Hold the same camera over the field or landmark.
+window.sceneryAudit=async({key,airport,target,baseline})=>{
+ const next=(airport?ports:places).find(r=>r[0]===key)
+ await regionAssets(key)
+ load(next,5,airport?'takeoff':'tour',false)
+ camera(5);paused=true;stamp=''
+ await w.group.userData.ready
+ const u=w.uniforms
+ for(let i=0;i<300;i++){
+   if(w.texture.image&&u.extent.value>0&&(baseline&&!u.closeUp.value||u.closeRect.value.z>1&&(!airport||u.pathRect.value.z>1)&&(!u.inset?.value||u.insetRect.value.z>1)))break
+   await new Promise(resolve=>setTimeout(resolve,40))
+ }
+ const data=w.group.userData
+ render(performance.now())
+ const [x,z]=target||[0,0],y=airport?row[7]:w.height(x,z)
+ const scale=airport ? .78 : 1.25
+ cam.position.set(x+470*scale,y+520*scale,z+650*scale)
+ cam.position.y=Math.max(cam.position.y,w.height(cam.position.x,cam.position.z)+120)
+ cam.lookAt(x,y+(airport?6:70),z);cam.fov=54;cam.updateProjectionMatrix()
+ w.sky.position.copy(cam.position);data.city?.(cam.position)
+ drawScene(scene,cam,true)
+ return {key,width:w.texture.image?.width,detail:u.closeUp.value?.image?.width,path:u.pathMap.value?.image?.width,inset:u.inset?.value?.image?.width,extent:u.extent.value,field:!!data.airfield,gl:renderer.getContext().getError(),photo:renderer.domElement.toDataURL('image/jpeg',.92)}
+}
+window.streetAudit=({eye,look,kind})=>{
+ const airport=!!w.group.userData.airfield
+ const v=airport&&kind?row[7]:Math.max(w.height(eye[0],eye[2]),w.group.userData.surface?.(eye[0],eye[2])||0)
+ const y=kind&&!airport?w.height(look[0],look[2]):v
+ cam.near=.35;cam.fov=51;cam.position.set(eye[0],v+eye[1],eye[2])
+ cam.lookAt(look[0],y+look[1],look[2]);cam.updateProjectionMatrix()
+ w.sky.position.copy(cam.position);w.group.userData.city(cam.position)
+ drawScene(scene,cam,true)
+ const parts=w.group.children.find(m=>m.name.startsWith('Window reveals')).count
+ return {parts,gl:renderer.getContext().getError(),photo:renderer.domElement.toDataURL('image/jpeg',.96)}
+}
+window.hasBuildingFocus=()=>!!buildingFocus
+window.rampInspect=async(name,t=36)=>{
+ const pin=name==='pin'||name==='face',moving=name==='tug'||pin
+ Object.assign(s.ops,{checked:true,panel:'brief',phase:pin?'start':moving?'push':'gate',pin,elapsed:pin?3:0})
+ Object.assign(s.ops.service,{time:t,clear:moving?9:0,lower:moving?5:0})
+ document.querySelectorAll('#service > div button')[({lift:1,fuel:2,tug:3})[name]||0]?.click()
+ s.time=t;render(performance.now())
+ await Promise.all(['glove','wheel','cab','suitcase','trouser','calf'].map(k=>prepareModel(k)))
+ const {root,goals}=jet.userData.apron
+ const uniforms=[]
+ root.traverse(o=>{if(o.userData.ready)uniforms.push(o.userData.ready)})
+ await Promise.all(uniforms)
+ await new Promise(r=>setTimeout(r,120))
+ const r=s.width*.5,L=s.length,z=L*.257,f=L*.049,n=goals[3][2]+3
+ const [eye,look]={
+   bags:[[r+16,3.15,z+7.8],[r+7.4,1.53,z]],
+   walk:[[r+7.25,1.42,z+1.45],[r+10.31,.95,z+3.24]],
+   crew:[[r+8.93,2.06,z+1.54],[r+10.45,1.28,z+.87]],
+   reach:[[r+9.19,2.47,z+1.22],[r+10.5,1.44,z+.69]],
+   face:[[-7.5,1.64,n-9.2],[-8,1.49,n-10]],
+   fuel:[[r+17,4.8,f+9],[r+8,2.1,f]],
+   lift:[[r+15,4.3,-L*.345+10],[r+5,4.7,-L*.345]],
+   tug:[[6,1.54,n-11],[0,.87,n-5]],
+   pin:[[-6.1,1.42,n-6.95],[-8,1.18,n-10]]
+ }[name]
+ root.updateWorldMatrix(true,true)
+ const worldPoint=p=>root.localToWorld(new T.Vector3(...p))
+ cam.position.copy(worldPoint(eye));cam.up.set(0,1,0);cam.lookAt(worldPoint(look))
+ cam.near=.09;cam.fov=49;cam.updateProjectionMatrix()
+ jet.visible=true;w.sky.position.copy(cam.position);w.group.userData.city?.(cam.position)
+ drawScene(scene,cam,true)
+ return {photo:renderer.domElement.toDataURL('image/jpeg',.95),gl:renderer.getContext().getError(),count:renderer.info.render.calls}
+}
+// Inspect the actual rig, including objects transformed by their vehicle.
+window.rampMotion=()=>{
+ const a=jet.userData.apron
+ const people=['bags','lift','fuel','signal'].map(role=>a.root.getObjectByName('Ground crew '+role))
+ const worker=people[0],elbow=worker.getObjectByName('Elbow'),wheel=a.catering.getObjectByName('wheel')
+ const faces=people.map(p=>{
+   const m=p.getObjectByName('Crew face')
+   return m.visible&&m.material.map.image?.naturalWidth&&m.material.map.flipY?m.geometry.attributes.position.count:0
+ })
+ const steps=[]
+ for(const [time,lower=0,clear=0] of [[5],[7],[9],[13],[15],[17],[21],[35.125],[36],[36,5,4],[36,5,9]]){
+   a.step({...s.ops,phase:'gate',pin:false,service:{time,lower,clear}},time)
+   a.root.updateWorldMatrix(true,true)
+   let invalid=0
+   a.root.traverseVisible(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))invalid++})
+   steps.push({time,lower,clear,invalid,x:a.catering.position.x,angle:wheel.rotation.x,
+     arm:elbow.rotation.x,worker:worker.position.toArray(),onDuty:people.slice(0,3).filter(p=>p.visible).length,
+     truck:a.catering.visible,hose:a.hose.visible&&a.hose.userData.connected&&a.hose.children[0]?.material.color.getHex()===0x171e2a})
+ }
+ const wrists=[]
+ worker.traverse(p=>{if(p.name==='Wrist')wrists.push(p)})
+ let minGap=10,overBelt=0,worst
+ for(let i=0;i<=80;i++){
+   const time=35+1.25*i/80
+   a.step({...s.ops,phase:'gate',pin:false,service:{time,lower:0,clear:0}},time)
+   for(const wrist of wrists){
+     for(const point of [new T.Vector3(0,-.108,0),new T.Vector3(),new T.Vector3(0,.15,0),new T.Vector3(0,.304,0)]){
+       a.conveyor.worldToLocal(wrist.localToWorld(point))
+       if(point.z<.766){
+         overBelt++
+         if(point.y-.12-.055<minGap){
+           minGap=point.y-.12-.055
+           worst={time,point:point.toArray()}
+         }
+       }
+     }
+   }
+ }
+ return {faces,steps,minGap,overBelt,worst}
 }

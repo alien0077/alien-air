@@ -1,9 +1,10 @@
+import sceneModels from './assets/scene-models.json' with {type:'json'}
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 
 const loader=new GLTFLoader()
 const cache=new Map()
-const LM_FILES=new Set(['sphinx','taj','abusimbel','athens','angkor','inca'])
+const LM_FILES=new Set(sceneModels.landmarks)
 
 export function hasLandmarkGlb(id){return LM_FILES.has(id)}
 

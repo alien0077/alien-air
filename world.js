@@ -1,5 +1,8 @@
+import {surfaceSampler} from './streets.js'
+import {quarryHeight,installGiza} from './giza.js'
+import desertSurface from './assets/materials/desert.jpg'
 import {prepareModel} from './models.js'
-import {installSights} from './landmarks.js'
+import {installSights,landmarks} from './landmarks.js'
 import {installTower} from './taipei101.js'
 import {terrainPatches} from "./terrain-patches.js"
 import {terrainHeight} from './terrain-height.js'
@@ -64,14 +67,16 @@ const skyFrag=noiseCode+`
      float crown=1.-smoothstep(.06,.15,ray.y-cell.z*(.36+.43*(p-.5)-.11*edge));
      sky=mix(sky,vec3(.24,.26,.31)*(p+.39)*(1.-night*.81),core*crown);
    }
-   gl_FragColor=vec4(sky+flash,1.);
+   gl_FragColor=sRGBTransferEOTF(vec4(sky+flash,1.));
+   #include <colorspace_fragment>
+
  }`
 const landFrag=noiseCode+`
- uniform sampler2D mosaic; uniform vec3 geoRef;
+ uniform sampler2D sandMap; uniform sampler2D mosaic; uniform vec3 geoRef;
  uniform float sea,extent,arid;
  uniform vec3 threshold;
- uniform sampler2D overlay,detailMap,closeUp,pathMap;
- uniform vec3 closeRect,pathRect;
+ uniform sampler2D overlay,detailMap,closeUp,pathMap,inset;
+ uniform vec3 closeRect,pathRect,insetRect;
  vec3 regionColor(vec3 base,sampler2D photo,vec3 rect){
    if(rect.z<=1.)return base;
    vec2 tex=(wp.xz-rect.xy)/rect.z;
@@ -98,21 +103,30 @@ const landFrag=noiseCode+`
        col=mix(col,vec3(.78,.81,.85)+.14*spiral,band*(.78+.20*spiral));
      }
      col=mix(col,horizon(d),smoothstep(8000.,54000.,dist)*.94+.06);
-     gl_FragColor=vec4(col*(1.-.92*night)*(1.-.6*cloud)+flash,1.);return;
+     gl_FragColor=sRGBTransferEOTF(vec4(col*(1.-.92*night)*(1.-.6*cloud)+flash,1.));
+   #include <colorspace_fragment>
+   return;
    }
    col=regionColor(regionColor(col,pathMap,pathRect),closeUp,closeRect);
+   col=regionColor(col,inset,insetRect);
    float lamps=0.;
    if(extent>0.){
      vec2 pixel=.5+wp.xz/extent;
      vec4 roads=texture2D(overlay,pixel);
      if(night>.01)lamps=roads.a*smoothstep(.48,.64,roads.r)*(.28+.72*n(floor(wp.xz/25.)));
-     col=mix(col,roads.rgb,roads.a*(1.-smoothstep(.47,.5,max(abs(pixel.x-.5),abs(pixel.y-.5)))));
+     col=mix(col,roads.rgb,roads.a*(insetRect.z>1.?.52:.86)*(1.-smoothstep(.47,.5,max(abs(pixel.x-.5),abs(pixel.y-.5)))));
    }
    if(arid>.5){
      vec2 dirt=wp.xz*.19;
      float sand=.55*fbm(dirt)+.32*fbm(dirt*3.55)+.13*n(dirt*8.);
      float shade=smoothstep(.075,.35,col.r-col.b);
-     col=mix(col,vec3(.80,.692,.55)*(.69+.54*sand+.23*(col.r-.5)),shade*.87);
+     col=mix(col,vec3(.80,.692,.55)*(.69+.54*sand+.23*(col.r-.5)),shade*.48);
+     if(dist<1400.){
+       vec3 fine=texture2D(sandMap,wp.xz*.066).rgb;
+       vec3 broad=texture2D(sandMap,vec2(wp.x+wp.z,wp.z-wp.x)*.012).rgb;
+       vec3 rock=(fine*.66+broad*.34)*vec3(1.42,1.36,1.26);
+       col=mix(col,rock,(1.-smoothstep(80.,1400.,dist))*shade*.78);
+     }
    }
    if(threshold.z>0.){
      vec2 field=vec2(dot(wp.xz,threshold.xy),dot(wp.xz,vec2(-threshold.y,threshold.x)));
@@ -121,7 +135,7 @@ const landFrag=noiseCode+`
      float bands=step(.5,fract(field.y/23.));
      vec3 verge=mix(vec3(.335,.351,.21),vec3(.525,.48,.33),arid);
      verge*=.71+fbm(wp.xz*.075)*.57+bands*.076;
-     col=mix(col,verge,margin*.82);
+     col=mix(col,verge,margin*(insetRect.z>1.?.24:.52));
    }
    float light=dot(normalize(norm),sun);
    float detail=dist>2450.?.5:mix(fbm(wp.xz*.085),.5,smoothstep(200.,2400.,dist));
@@ -166,10 +180,12 @@ const landFrag=noiseCode+`
    col*=1.-cloud*.43;
    col=mix(col,col*vec3(.075,.105,.19)+vec3(.004,.01,.022)+vec3(.89,.53,.21)*lamps*(1.-smoothstep(5500.,12500.,dist)),night);
    col=mix(col,mix(vec3(.52,.6,.66),vec3(.036,.064,.118),night),1.-exp(-dist*mist));
-   gl_FragColor=vec4(col+flash,1.);
+   gl_FragColor=sRGBTransferEOTF(vec4(col+flash,1.));
+   #include <colorspace_fragment>
+
  }`
-function airport(group,row){
- facilities(group,row);fieldLights(group,row)
+function airport(group,row,u){
+ facilities(group,row,u);fieldLights(group,row)
  const code=row[3].split(' ').at(-1)
  const field=new T.Group();field.rotation.y= -row[6]*D;field.position.y=row[7]+.25;field.scale.set((row[9]||60)/60,1,(row[8]||3660)/3660);group.add(field)
  const mat=c=>new T.MeshLambertMaterial({color:c})
@@ -225,7 +241,8 @@ function airport(group,row){
 export function makeWorld(row){
  const key=row[0],cruise=key==='ocean',group=new T.Group(),[size,ox,oz]=cruise?[118000,.5,.5]:meta[key],heights=cruise?null:new Uint16Array(elevation[key].buffer)
  const field=!!fieldData(key)
- const height=terrainHeight(row,[size,ox,oz],heights,field)
+ const dem=terrainHeight(row,[size,ox,oz],heights,field)
+ const height=key==='giza'?quarryHeight(dem,landmarks):dem
  const noise=new Uint8Array(256*256)
  let seed=38
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -234,6 +251,12 @@ export function makeWorld(row){
  const texture=new T.TextureLoader().load(cruise?planet:photos[key])
  texture.wrapS=T.RepeatWrapping;texture.anisotropy=8;texture.flipY=false
  const uniforms={arid:uniform(['abs','giza','asw','cai','dubai','dxb','dwc','petra','abusimbel'].includes(key)?1:0),threshold:uniform(field?new T.Vector3(Math.sin(row[6]*D),-Math.cos(row[6]*D),row[8]):new T.Vector3()),cell:uniform(new T.Vector3()),eye:uniform(0),night:uniform(0),cloud:uniform(0),flash:uniform(0),mist:uniform(0),geoRef:uniform(new T.Vector3(0,0,cruise?1:0)),mosaic:uniform(texture),grain:uniform(grain),sun:uniform(new T.Vector3(-.84,.32,-.45).normalize()),dusk:uniform(0),clock:uniform(0),sea:uniform(['rio','tpe','sfo','lax','sin','syd','kix','khh','fuk','opera','liberty','dubai','online'].includes(key)?1:0)}
+ uniforms.sandMap=uniform(grain)
+ if(uniforms.arid.value){
+   const sand=new T.TextureLoader().load(desertSurface,()=>{group.userData.version++})
+   sand.wrapS=sand.wrapT=T.RepeatWrapping;sand.anisotropy=4
+   uniforms.sandMap.value=sand;group.userData.sand=sand
+ }
  const towerTop=installTower(group,row,height)
  addCity(group,key,height,rand,uniforms)
  const sky=mesh(group,new T.SphereGeometry(63000,32,20),new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:skyFrag,side:T.BackSide,depthWrite:false}))
@@ -244,6 +267,8 @@ export function makeWorld(row){
  const warp=(t,origin)=>{
    const d=t-origin,edge=d<0?origin:1-origin
    const a=Math.abs(d)/edge
+   // Resolve the narrow Corcovado summit without adding triangles.
+   if(key==='rio')return origin+d*(.042+.958*a*a)
    return origin+d*(.5+.5*a*a)
  }
  const geo=new T.PlaneGeometry(size,size,resolution,resolution)
@@ -255,8 +280,9 @@ export function makeWorld(row){
    position.setXYZ(i,x,height(x,z),z);uv.setXY(i,u,v)
  }
  geo.computeVertexNormals()
+ if(!cruise&&!field)group.userData.surface=surfaceSampler(position,resolution)
  terrainPatches(group,geo,resolution,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:landFrag,side:T.DoubleSide}))
- const mark=towerTop??installSights(group,key,height,prepareModel)??monument(group,key,height,false,prepareModel)
+ const mark=towerTop??installSights(group,key,height,prepareModel,installGiza)??monument(group,key,height,false,prepareModel)
  if(group.userData.landmarks){
    const ground=new T.Group(),mat=new T.ShadowMaterial({opacity:.44,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})
    for(const o of group.children){
@@ -266,7 +292,7 @@ export function makeWorld(row){
    }
    group.userData.receivers=ground;group.add(ground)
  }
- if(field)airport(group,row)
+ if(field)airport(group,row,uniforms)
  return {group,sky,uniforms,height,mark,size,ox,oz,texture,center:cruise?null:row.slice(4,6),
    bounds:(x,z)=>Math.min(x+ox*size,(1-ox)*size-x,z+oz*size,(1-oz)*size-z)}
 }

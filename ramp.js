@@ -1,7 +1,9 @@
+import {groundWorker} from './ground-team.js'
+import {chassis,supportEquipment} from './service-vehicles.js'
 import {batchBoxes} from './airside.js'
 import {finish} from './finish.js'
 import {gearStations} from './performance.js'
-import {livery,hoseMesh} from './service-detail.js'
+import {livery,fuelCoupling} from './service-detail.js'
 import {asset,tyre} from './models.js'
 import * as T from 'three'
 import {box,mesh} from './jet.js'
@@ -9,21 +11,24 @@ import {clamp} from './physics.js'
 const group=(parent,x=0,y=0,z=0)=>{
  const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g
 }
-const paint=c=>finish(new T.MeshStandardMaterial({color:c,roughness:.38,metalness:.12}),c===0x768592?'steel':'paint')
-const white=paint(0xe0e6eb),glass=paint(0x24465d),steel=paint(0x768592),rubber=paint(0x171e2a),teal=paint(0x008c90),orange=paint(0xff8e25),skin=paint(0xc28156),vest=paint(0xe3ff32)
+const paint=c=>finish(new T.MeshStandardMaterial({color:c,roughness:.38,metalness:.12}),c===0x768592?'steel':c===0x24465d?'vehicleGlass':'fleet')
+const skin=paint(0xc28156),white=paint(0xe0e6eb),glass=paint(0x24465d),steel=paint(0x768592),rubber=paint(0x171e2a),teal=paint(0x008c90),orange=paint(0xff8e25)
 function link(g,mat,p,q,r){
  const a=new T.Vector3(...p),b=new T.Vector3(...q),axis=b.clone().sub(a)
  const rod=mesh(g,new T.CylinderGeometry(r,r,axis.length(),10),mat,...a.lerp(b,.5).toArray())
  rod.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize())
  return rod
 }
-function truck(root,x,z,l,color,cab=true){
+function truck(root,x,z,l,color,kind='truck'){
+ const cab=kind==='truck',wheels=[]
  const g=group(root,x,0,z)
  box(g,rubber,0,.45,0,l,.44,2.2)
  box(g,color,0,.82,0,l,.51,2.3)
  for(const side of [-1,1]){
    for(const dx of [-l*.34,l*.34]){
-     tyre(g,dx,.49,side*1.05,.48).rotation.y=Math.PI/2
+     const wheel=tyre(g,dx,.49,side*1.05,.48)
+     wheel.rotation.y=Math.PI/2
+     wheels.push(wheel)
    }
    box(g,white,l*.5,.8,side*.78,.06,.21,.51)
    box(g,orange,0,.96,side*1.16,l-.12,.075,.035)
@@ -43,41 +48,15 @@ function truck(root,x,z,l,color,cab=true){
  }
  batchBoxes(g)
  if(cab)asset(g,'cab',l/2-1,0,0,1,230)
- for(let i=0;i<l-.8;i+=.6)for(const side of [-1,1])box(g,white,i-l/2+.45,.96,side*1.18,.23,.06,.025)
- const shade=mesh(g,new T.CircleGeometry(1,22),new T.MeshBasicMaterial({color:0x091727,transparent:true,opacity:.37}),0,.38,0)
- shade.rotation.x=-Math.PI/2;shade.scale.set(l*.65,1.78,1)
- return g
-}
-function worker(base,x,z,signal=false){
- const g=group(base,x,0,z)
- asset(g,'agent')
- for(const j of [-1,1])asset(g,'leg',.1*j,.91,0).rotation.x=j*.095
- const arms=[-1,1].map(j=>{
-   const arm=group(g,.24*j,1.36,0)
-   link(arm,white,[0,0,0],[0,-.3,0],.063)
-   link(arm,skin,[0,-.3,0],[0,-.44,.26],.046)
-   const glove=asset(arm,'glove',0,-.448,.272,1,72)
-   glove.rotation.x=-1.04
-   link(arm,vest,[0,-.15,0],[0,-.18,0],.065)
-   return arm
- })
- if(signal){
-   const hand=group(arms[0],0,-.45,.26)
-   
-   link(hand,steel,[-.17,0,0],[.22,0,0],.035)
-   mesh(hand,new T.TorusGeometry(.085,.016,8,20),steel,.26,0,0)
-   const flag=group(hand,.3,0,0)
-   box(flag,new T.MeshBasicMaterial({color:0xf31c1c}),0,-.28,0,.118,.56,.034)
-   for(let i=0;i<3;i++)box(flag,white,0,-.14-i*.1,0,.125,.023,.041)
-   return t=>{
-     arms[0].rotation.z=-2.68
-     arms[0].rotation.x=.37
-     hand.rotation.z=2.68;flag.rotation.z=Math.sin(t*4)*.21
-     arms[1].rotation.z=2.48+.52*Math.sin(t*5)
-     arms[1].rotation.x=.4
+ chassis(g,l,kind)
+ g.userData.roll=distance=>{
+   for(const wheel of wheels){
+     wheel.rotation.order='YXZ';wheel.rotation.x=distance/.48
    }
  }
- return t=>arms.forEach((a,i)=>a.rotation.x=-.67+Math.sin(t*2+i)*.43)
+ const shade=mesh(g,new T.CircleGeometry(1,22),new T.MeshBasicMaterial({color:0x091727,transparent:true,opacity:.37}),0,.116,0)
+ shade.rotation.x=-Math.PI/2;shade.scale.set(l*.65,1.78,1)
+ return g
 }
 function build(jet,s){
  const r=s.width/2,L=s.length,root=group(jet,0,-1.98*r,0)
@@ -108,7 +87,7 @@ function build(jet,s){
  if(r<2.4)gas.scale.set(.79,.78,.82)
  const hose=group(gas)
  const hosePoints=[[-4,1.13,.93],[-5,.43,1.75],[-4,.36,3],[-2,.38,3.7],[.7,.42,3.4],[1.5,r*1.72,3.3]]
- hoseMesh(hose,rubber,hosePoints)
+ const connect=fuelCoupling(jet,root,hose,hosePoints,rubber)
  livery(gas,'JET A-1',-1.3,2.28,1.26,2.4,.6)
  for(const j of [-1,1]){
    link(gas,steel,[-4.63,3.94,.49*j],[2.29,3.94,.49*j],.024)
@@ -116,43 +95,57 @@ function build(jet,s){
    for(let i=0;i<3;i++)mesh(gas,new T.CylinderGeometry(.19,.195,.105,16),steel,-3+i*1.6,3.5,.13*j)
  }
  const luggage=group(root,0,0,zBags)
- const cart=truck(luggage,r+13,0,5.2,teal,false)
+ const cart=truck(luggage,r+14.23,0,5.2,teal,'flat')
  for(const side of [-1,1]){
-   box(cart,steel,side*2.51,1.65,0,.12,1.22,2.2)
+   if(side>0)box(cart,steel,side*2.51,1.65,0,.12,1.22,2.2)
    box(cart,steel,0,1.36,side*1.14,5,.52,.09)
  }
  const cases=[paint(0xb54136),paint(0x264875),orange,teal]
  for(let i=0;i<18;i++)asset(cart,'suitcase',-1.88+(i%6)*.75,1.32+Math.floor(i/6)*.41,0,.87,55).rotation.y=Math.PI/2
- const belt=truck(luggage,r+5.53,0,6.1,orange,false)
- const h=1.4*r
- const conveyor=group(belt,0,(h+1.2)/2,0)
- conveyor.rotation.z=-Math.atan((h-1.2)/10.6)
- const len=Math.hypot(h-1.2,10.6)
+ const belt=truck(luggage,r+5.53,0,6.1,orange,'flat')
+ const h=1.4*r,loadingHeight=.94
+ const conveyor=group(belt,0,(h+loadingHeight)/2,0)
+ conveyor.rotation.z=-Math.atan((h-loadingHeight)/10.6)
+ const len=Math.hypot(h-loadingHeight,10.6)
  box(conveyor,rubber,0,0,0,len,.24,1.31)
- for(const side of [-1,1])box(conveyor,orange,0,.12,side*.71,len,.19,.08)
+ box(conveyor,orange,0,.12,-.71,len,.19,.08)
+ box(conveyor,orange,-.88,.12,.71,len-1.76,.19,.08)
+ box(conveyor,steel,len*.5-.88,.071,.687,1.76,.08,.065)
  const bags=cases.map((m,i)=>{
    const b=asset(conveyor,'suitcase',0,.36,0,1,65)
    b.rotation.y=.075*i
    return b
  })
+ for(let i=0;i<6;i++){
+   const drum=mesh(cart,new T.CylinderGeometry(.086,.086,1.47,12),steel,-2.61-i*.157,1.048,0)
+   drum.rotation.x=Math.PI/2
+ }
  for(const side of [-1,1]){
-   link(conveyor,steel,[-len*.48,.67,.68*side],[len*.48,.67,.68*side],.026)
-   for(let x=-len*.47;x<len*.48;x+=1.27)link(conveyor,steel,[x,.18,.68*side],[x,.68,.68*side],.024)
+   // Leave a clear loading bay for the handler at the foot of the belt.
+   const end=side>0?len*.5-1.76:len*.48
+   link(conveyor,steel,[-len*.48,.67,.68*side],[end,.67,.68*side],.026)
+   link(conveyor,steel,[end,.18,.68*side],[end,.68,.68*side],.024)
+   for(let x=-len*.47;x<end-.38;x+=1.27)link(conveyor,steel,[x,.18,.68*side],[x,.68,.68*side],.024)
  }
  for(let x=-4.53;x<2.68;x+=1.4)mesh(gas,new T.TorusGeometry(1.214,.036,6,36),steel,x,2.24,0).rotation.y=1.571
  for(let i=0;i<9;i++)link(gas,steel,[-4.91,1+i*.28,-.31],[-4.91,1+i*.28,.31],.028)
  for(const j of [-1,1])link(gas,steel,[-4.91,.91,j*.31],[-4.91,3.4,j*.31],.036)
- const tug=truck(root,0,nose-5.7,5.1,orange)
+ const tug=truck(root,0,nose-5.7,5.1,orange,'tug')
  tug.rotation.y=Math.PI/2
  const towbar=link(tug,orange,[-2.5,.63,0],[-5.85,.61,0],.12)
  for(const side of [-1,1]){
-   link(belt,steel,[-1,1.02,.59*side],[-2.5,(h+1.2)*.5+.39,.59*side],.099)
-   link(belt,steel,[2,1.02,.59*side],[1.2,(h+1.2)*.5-.42,.59*side],.099)
+   link(belt,steel,[-1,1.02,.59*side],[-2.5,(h+loadingHeight)*.5+.39,.59*side],.099)
+   link(belt,steel,[2,1.02,.59*side],[1.2,(h+loadingHeight)*.5-.42,.59*side],.099)
  }
- const work=[worker(catering,1,2),worker(gas,-4,2.6),worker(luggage,r+10.3,1.2)]
+ const supports=supportEquipment(catering,bin,gas,cart,belt,tug)
+ const work=[
+   groundWorker(root,'lift',r+6.26,zFood+2.02,Math.PI,13),
+   groundWorker(root,'fuel',r+9-3.76*gas.scale.x,zFuel+1.48*gas.scale.z+.59,Math.PI,15),
+   groundWorker(root,'bags',r+10.53,zBags+1.04,Math.PI-.035,9)
+ ]
  const marshaller=group(root,-8,0,nose-10)
  marshaller.rotation.y=.62
- const wave=worker(marshaller,0,0,true)
+ const wave=groundWorker(marshaller,'signal',0,0,0)
  const bridge=group(root,-r,1.91*r,-L*.375)
  box(bridge,steel,-7,-.14,0,14,.28,2.34)
  box(bridge,white,-7,2.42,0,14,.19,2.34)
@@ -194,7 +187,7 @@ function build(jet,s){
  })
  root.traverse(p=>{if(p.isMesh&&!p.material.transparent){p.castShadow=p.receiveShadow=true}})
  const goals=[[r+2,2,zBags],[r+2,4,zFood],[r+8,2,zFuel],[0,2,nose-3],[-r-5,1.91*r+1.26,-L*.375]]
- return {root,goals,step(o,t){
+ return {root,goals,hose,tug,cart,catering,gas,belt,conveyor,step(o,t){
    bridge.visible=o.phase==='boarding'||o.phase==='gate'
    if(bridge.visible)queue.forEach(step=>step(o.phase==='boarding'?o.elapsed:0))
    const a=o.service
@@ -205,6 +198,7 @@ function build(jet,s){
    fly(catering,r+5.4+29*(delta(1,12)+leave))
    fly(gas,r+9+32*(delta(4,11)+leave))
    hose.visible=a.time>=15&&a.clear===0
+   if(hose.visible)connect()
    const lift=(r*2.03-1.08)*clamp((a.time-13)/8,0,1)*clamp(1-a.lower/5,0,1)
    bin.position.y=1.08+lift;rack.position.x=-3.7+Math.cos(t*1.66)*1.03
    for(const [bar,sign] of bars){
@@ -213,11 +207,17 @@ function build(jet,s){
    for(const [i,b] of bags.entries()){
      b.position.x=len*(.5-((i/4+t*.2)%1));b.visible=a.time>9&&!a.lower
    }
-   work.forEach(fn=>fn(t))
+   supports(lift,o.pin)
+   for(const truck of [catering,gas])truck.userData.roll(truck.position.x/truck.scale.x)
+   for(const truck of [cart,belt])truck.userData.roll(luggage.position.x)
+   tug.userData.roll(o.phase==='push'?-o.r.at:0)
+   work.forEach(fn=>fn(t,a))
    towbar.visible=!o.pin;marshaller.visible=!!o.pin
    if(o.pin)wave(o.elapsed)
    tug.visible=o.phase==='ready'||o.phase==='push'||o.pin
-   tug.position.x=o.pin?Math.min(14,o.elapsed*4):0
+   const clear=o.pin?Math.min(12,o.elapsed*2.7):0
+   tug.position.z=nose-5.7-clear
+   if(o.pin)tug.userData.roll(clear)
    root.visible=!!o.pin||o.checked&&['gate','boarding','ready','push'].includes(o.phase)
  }}
 }
@@ -244,7 +244,7 @@ export function apron(s,jet,cam){
  const inWorld=p=>p.add(a.root.position).applyQuaternion(jet.quaternion).add(jet.position)
  jet.visible=true
  cam.up.set(0,1,0);cam.fov=51
- cam.position.copy(inWorld(goal.clone().add(offset)));cam.lookAt(inWorld(goal))
+ cam.position.copy(inWorld(goal.clone().add(offset)));cam.lookAt(inWorld(goal));a.shadowCenter=goal
  feed.querySelector('b').textContent='●  RAMP  0'+(c+1)+'　'+(['行李輸送','餐飲升降車','航油補給','後推拖車','旅客登機'][c])
  feed.querySelector('small').textContent=service.clear>=9?'地勤已撤離':service.lower>0?'正在撤離地勤設備':'貨物 '+Math.round(service.cargo)+' kg　餐點 '+Math.floor(service.meals)+' 份　燃油 '+Math.round(s.fuel)+' kg'
  feed.querySelectorAll(':scope > div button').forEach((b,i)=>{b.classList.toggle('selected',i===c);b.disabled=i===3&&!['ready','push'].includes(o.phase)||i===4&&!['gate','boarding'].includes(o.phase)})

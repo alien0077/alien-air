@@ -1,3 +1,5 @@
+import {sunLevel} from './reflected-light.js'
+import {contactLight} from './contact-light.js'
 import {charterArrival} from './arrival.js'
 import {sightseeing} from "./sight-guide.js"
 import {coverage} from './coverage.js'
@@ -44,6 +46,7 @@ try{
  $('#fatal').hidden=false;$('#fatal').textContent='無法啟動 WebGL 2。請開啟瀏覽器硬體加速後重新載入，或使用最新版 Chrome / Safari。'
  throw err
 }
+const drawScene=contactLight(renderer)
 const light=new T.DirectionalLight(0xffebcb,2.45),fill=new T.HemisphereLight(0xe3f4ff,0x9eb7cd,1.76)
 light.position.set(-.8,.75,-.48);scene.add(light,fill)
 scene.fog=new T.FogExp2(0xbad8ed,.000099)
@@ -104,7 +107,9 @@ function size(){
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
 window.addEventListener('resize',size);size()
+let buildingFocus=null
 function camera(k){
+ buildingFocus=null
  if($('#systemScreen'))$('#systemScreen').hidden=true
  view=k;yaw=0;tilt=k===5?(s.mode==='tour'?.47:.95):.18;zoom=1;pointer={};drag=null
  $('#game').classList.toggle('inside',k===1)
@@ -134,10 +139,11 @@ function prepare(label,request,ready){
  })
 }
 function changeRegion(next){
+ buildingFocus=null
  if(needsMap(next[0])){
    prepare(next[1],()=>regionAssets(next[0]),()=>changeRegion(next));return
  }
- if(w){w.group.userData.dispose?.();w.uniforms.grain.value.dispose();w.texture.dispose();dispose(w.group)}
+ if(w){w.group.userData.dispose?.();w.group.userData.sand?.dispose();w.uniforms.grain.value.dispose();w.texture.dispose();dispose(w.group)}
  row=next;w=makeWorld(row);scene.add(w.group)
  $('#world b').textContent=row[1]+' · '+row[2]
 }
@@ -278,6 +284,20 @@ $('#scene').onpointermove=e=>{
  else{pointer.roll=clamp(dx/82,-1,1);pointer.pitch=clamp(dy/82,-1,1)}
 }
 $('#scene').onlostpointercapture=()=>{drag=null;pointer={}}
+$('#scene').ondblclick=e=>{
+ if(view!==5||loading)return
+ const rect=e.currentTarget.getBoundingClientRect()
+ const mouse=new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height)
+ const ray=new T.Raycaster()
+ ray.setFromCamera(mouse,cam)
+ const hit=ray.intersectObjects(w.group.children.filter(o=>o.visible&&o.userData.building),true)[0]
+ if(!hit)return
+ buildingFocus=hit.point.clone()
+ const delta=cam.position.clone().sub(buildingFocus)
+ yaw=Math.atan2(delta.x,delta.z);tilt=clamp(Math.atan2(delta.y,Math.hypot(delta.x,delta.z)),.18,1.44)
+ zoom=1;stamp=''
+ notify('建築近景 · 拖曳旋轉，按 6 回到全景')
+}
 $('#scene').onwheel=e=>{zoom=clamp(zoom+Math.sign(e.deltaY)*.07,view===5?.22:.55,1.75)}
 const visible=()=>!$('#modal').hidden
 let loader
@@ -357,7 +377,7 @@ function explore(lat=25.034,lon=121.5645,continuing=false){
  const presets=[['台北',25.034,121.5645],['東京',35.68,139.76],['紐約',40.71,-74.01],['開羅',29.98,31.14],['雪梨',-33.85,151.21],['大峽谷',36.1,-112.11]]
  const actions={go}
  show(continuing?'延伸航程':'自選地點','<p>連網向 EOX、AWS 和 OpenFreeMap 請求衛星圖、高程、建築和道路。載入後可離線飛行。</p><div class="picker">'+
- (continuing?'':presets.map(([name,x,y],i)=>{actions[i]=()=>{$('#latitude').value=x;$('#longitude').value=y};return button(i,name,'')}).join(''))+'</div><div class="row"><label>緯度 <input id="latitude" type="number" step="any" value="'+lat+'" '+(continuing?'readonly':'')+'></label><label>經度 <input id="longitude" type="number" step="any" value="'+lon+'" '+(continuing?'readonly':'')+'></label></div><label><input type="checkbox" id="fine"> 加載城市近景（最多 16 張 EOX 圖磚）</label><p id="status">北緯、東經為正，南緯、西經為負。</p><div id="download">'+button('go','連網載入')+'</div>',actions)
+ (continuing?'':presets.map(([name,x,y],i)=>{actions[i]=()=>{$('#latitude').value=x;$('#longitude').value=y};return button(i,name,'')}).join(''))+'</div><div class="row"><label>緯度 <input id="latitude" type="number" step="any" value="'+lat+'" '+(continuing?'readonly':'')+'></label><label>經度 <input id="longitude" type="number" step="any" value="'+lon+'" '+(continuing?'readonly':'')+'></label></div><label><input type="checkbox" id="fine" checked> 加載城市近景（最多 16 張 EOX 圖磚）</label><p id="status">北緯、東經為正，南緯、西經為負。</p><div id="download">'+button('go','連網載入')+'</div>',actions)
 }
 function world(){
  const a={}
@@ -515,6 +535,10 @@ function render(now,state=s){
    cam.position.copy(pos).add(v.set(r+.32,.55*r,L*.18).applyQuaternion(jet.quaternion))
    goal.copy(pos).add(v.set(s.span*.335,.24*r,L*.043).applyQuaternion(jet.quaternion))
    cam.up.applyQuaternion(jet.quaternion);cam.lookAt(goal);cam.fov=66*zoom
+ }else if(view===5&&buildingFocus){
+   cam.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt)).multiplyScalar(78*zoom).add(buildingFocus)
+   cam.position.y=Math.max(cam.position.y,w.height(cam.position.x,cam.position.z)+3)
+   cam.lookAt(goal.copy(buildingFocus))
  }else if(view===5){
    const site=w.group.userData.airfield
    const siteModel=w.group.userData.landmarks?.find(o=>o.id===(s.focusSight||s.trackingSight))||w.group.userData.landmarks?.[0]
@@ -523,11 +547,23 @@ function render(now,state=s){
    goal.copy(site?.center||pos)
    if(scenic)goal.set(tower?.[0]??0,tower?w.mark-254:(w.mark+w.height(0,0))*.5,tower?.[1]??0)
    if(siteModel)goal.set(siteModel.x,siteModel.y+siteModel.height*.46,siteModel.z)
-   const az=yaw+(siteModel?({sphinx:2.24,opera:4.02,liberty:1.53,athens:1.97,bridge:1.09,abusimbel:2.3}[siteModel.id]??.48):site?(90-row[6])*D:scenic?row[0]==='petra'?1.47:.42:0)
-   const dist=(site?site.span*.89:siteModel?siteModel.distance:scenic?(tower?825:({wall:410,rome:316,inca:284,taj:224}[row[0]]||135)):760)*zoom*portrait
-   const angle=siteModel&&['liberty','opera','sphinx','bridge'].includes(siteModel.id)?Math.max(.09,tilt-.21):tilt
+   const statue=siteModel?.id==='sphinx'
+   const rio=scenic&&row[0]==='rio',liberty=siteModel?.id==='liberty'
+   if(rio||liberty){
+     const close=clamp((1-zoom)/.78,0,1)
+     const t=close*close*(3-2*close)
+     goal.y+=(rio?16.82:34.7)*t
+     cam.fov-=t*(rio?12:21)
+   }
+   if(statue){
+     const detail=clamp((1-zoom)*1.85,0,1)
+     goal.x+=6+8*detail;goal.y+=1.5+5.75*detail
+   }
+   const az=yaw+(siteModel?({sphinx:2.02,opera:4.02,liberty:1.53,athens:1.97,bridge:1.09,abusimbel:2.3}[siteModel.id]??.48):site?(90-row[6])*D:scenic?row[0]==='petra'?1.47:.42:0)
+   const dist=(site?site.span*.89:siteModel?siteModel.distance:scenic?(tower?825:({rio:62,wall:410,rome:316,inca:284,taj:224}[row[0]]||135)):760)*zoom*portrait
+   const angle=rio?clamp(tilt-.32,-.18,1.49):statue?clamp(tilt-.405,-.105,1.49):siteModel&&['liberty','opera','sphinx','bridge'].includes(siteModel.id)?Math.max(.09,tilt-.21):tilt
    cam.position.set(Math.sin(az)*Math.cos(angle),Math.sin(angle),Math.cos(az)*Math.cos(angle)).multiplyScalar(dist).add(goal)
-   cam.position.y=Math.max(cam.position.y,w.height(cam.position.x,cam.position.z)+30)
+   cam.position.y=Math.max(cam.position.y,w.height(cam.position.x,cam.position.z)+(statue||rio||liberty?2:30))
    cam.lookAt(goal)
  }else{
    if(w.group.userData.tower){s.tower=w.group.userData.tower}
@@ -546,7 +582,7 @@ function render(now,state=s){
  const receivers=w.group.userData.receivers
  const landmarkView=!!receivers&&view===5&&s.mode==='tour'
  if(receivers)receivers.visible=landmarkView
- const radius=landmarkView?Math.max(93,Math.min(1040,cam.position.distanceTo(goal)*.97)):66
+ const radius=feed?18:landmarkView?Math.max(93,Math.min(1040,cam.position.distanceTo(goal)*.97)):66
  const frustum=light.shadow.camera
  if(Math.abs(frustum.right-radius)>.5){
    Object.assign(frustum,{left:-radius,right:radius,top:radius,bottom:-radius,far:radius*5})
@@ -554,10 +590,11 @@ function render(now,state=s){
  }
  renderer.shadowMap.enabled=shadow.visible||landmarkView
  renderer.shadowMap.autoUpdate=renderer.shadowMap.enabled
- cam.near=feed?.2:view===5?15:.4;cam.updateProjectionMatrix();cam.updateMatrixWorld()
+ cam.near=feed?.2:buildingFocus?.35:view===5?(['giza','rio','liberty'].includes(row[0])?1:15):.4;cam.updateProjectionMatrix();cam.updateMatrixWorld()
  w.sky.position.copy(cam.position);w.uniforms.clock.value=s.time
  const night=illuminate(s,w,scene,light,fill)
- light.target.position.copy(landmarkView?goal:jet.position)
+ sunLevel.value=(1-night)*(.98-.49*w.uniforms.cloud.value)
+ light.target.position.copy(feed?jet.userData.apron.shadowCenter:landmarkView?goal:jet.position)
  light.position.normalize().multiplyScalar(radius*2.35).add(light.target.position)
  shadow.material.opacity=(1-night)*.52*(1-w.uniforms.cloud.value*.84)
  if(feed||walkState(s))fill.intensity=Math.max(fill.intensity,1.24)
@@ -581,7 +618,7 @@ function render(now,state=s){
    renderer.setScissor(0,h,innerWidth,innerHeight-h)
    renderer.setScissorTest(true)
  }
- renderer.render(scene,cam)
+ drawScene(scene,cam,!desk&&quality>1&&(view===5||feed||walkState(s)||s.agl<120))
  if(desk){
    renderer.setScissorTest(false)
    renderDesk(renderer,s,night)
@@ -669,6 +706,17 @@ initCabin(()=>s)
 initWalk(()=>s)
 const stations=initStations(()=>s,openDispatch,notify,camera,touch)
 initSystems(()=>s,notify,(roll,pitch)=>{pointer.roll=roll;pointer.pitch=pitch},command)
-const updateSights=sightseeing()
+const updateSights=sightseeing(detail=>{
+ if(!['giza','rio','liberty'].includes(row[0]))return
+ if(row[0]==='giza')s.focusSight='sphinx'
+ camera(5)
+ if(detail){
+   const [scale,heading,pitch]={
+     giza:[.24,-.18,.39],rio:[.22,-.18,.31],liberty:[.22,-.29,.24]
+   }[row[0]]
+   zoom=scale;yaw=heading;tilt=pitch
+ }
+ stamp=''
+})
 window.addEventListener('alien-air-mesh',()=>{stamp=''})
 load();requestAnimationFrame(loop)
