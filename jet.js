@@ -10,6 +10,10 @@ import {asset} from './models.js'
 import {wingSet,bogies} from './surfaces.js'
 import * as T from 'three'
 import {D} from './physics.js'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+const glbLoader=new GLTFLoader()
+const glbCache=new Map()
+const GLB_FILES={0:'a350k.glb'}
 export function mesh(parent,geo,mat,x=0,y=0,z=0){
  const obj=new T.Mesh(geo,mat)
  parent.add(obj);obj.position.set(x,y,z);return obj
@@ -178,5 +182,28 @@ export function makeJet(s){
  bakeAirframe(jet,moving)
  jet.traverse(p=>{if(p.isMesh){p.castShadow=true;p.receiveShadow=true}})
  jet.userData={moving,fans,lights,beacon}
+ const glbFile=GLB_FILES[s.idx]
+ if(glbFile&&s.mode!=='tour'){
+   const localMinY=new T.Box3().setFromObject(jet).min.y
+   const attach=gltf=>{
+     const model=gltf.scene.clone(true)
+     model.traverse(o=>{
+       if(o.isMesh){
+         o.castShadow=true;o.receiveShadow=true
+         const mats=Array.isArray(o.material)?o.material:[o.material]
+         for(const m of mats)if(m){m.side=T.DoubleSide;m.needsUpdate=true}
+       }
+     })
+     // Hide all procedural tube airframe & gear meshes (keep lights/beacon intact)
+     for(const c of [...jet.children])if(c!==beacon&&!lights.includes(c))c.visible=false
+     // Align GLB wheel bottoms to local runway datum (measured at origin before world placement!)
+     const glbBox=new T.Box3().setFromObject(model)
+     model.position.y=localMinY-glbBox.min.y
+     jet.add(model)
+   }
+   const cached=glbCache.get(glbFile)
+   if(cached)attach(cached)
+   else glbLoader.load('./glb/'+glbFile,gltf=>{glbCache.set(glbFile,gltf);attach(gltf)},undefined,()=>{})
+ }
  return jet
 }

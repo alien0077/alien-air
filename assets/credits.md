@@ -101,3 +101,13 @@ https://www.gcaa.gov.ae/en/ais/AIPHtmlFiles/AIP/Current/AIRACs/2026-P02/pdf/AD-2
 第八版 assets/arrival-roads.json 衍生自 © OpenStreetMap contributors，適用 ODbL 1.0。S1 機位及 SIM 連接道為遊戲推估。
 輪胎名目尺寸參考 Bridgestone Aircraft Tire Application Table 2025，同系列部分型號以相近規格代用。
 https://www.bridgestone.com/products/aircraft/products/applications/pdf/BS_AC_Manual_2025_p98-99.pdf
+
+吉薩近景石像與遠景模型為依照片觀察重建的示意幾何，並非考古掃描。頭部局部投影、石材紋理及景點卡照片取自 turizm-art 的 Head of the Great Sphinx - 2010 (1620)，依 CC BY 3.0 使用。縮小、壓縮、局部取樣、亮度調整及曲面映射由 Alien Air 製作。
+https://commons.wikimedia.org/wiki/File:Head_of_the_Great_Sphinx_-_2010_(1620).jpg
+https://creativecommons.org/licenses/by/3.0/
+沙礫材質為 Poly Haven 的 Sandy Gravel，CC0。已縮小、壓縮並調整色調。
+https://polyhaven.com/a/sandy_gravel
+https://creativecommons.org/publicdomain/zero/1.0/
+
+3D Model: 旅客機3D図鑑 by 旅そら (https://aviation3d.jp)
+已依授權減面、重整材質並套用 Alien Air 配色整合至遊戲中。

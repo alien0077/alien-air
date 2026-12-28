@@ -56,6 +56,10 @@ if(!html.includes('flight.css')||!html.includes('sim.js'))throw Error('missing b
 fs.writeFileSync(out+'index.html',html)
 fs.writeFileSync(out+'.nojekyll','')
 fs.writeFileSync(out+'LICENSES.txt',read('node_modules/three/LICENSE')+'\n'+read('assets/credits.md')+'\n'+read('assets/terrain-attribution.md'))
+if(fs.existsSync('assets/glb')){
+ fs.mkdirSync(out+'glb',{recursive:true})
+ for(const f of fs.readdirSync('assets/glb'))if(f.endsWith('.glb'))fs.copyFileSync('assets/glb/'+f,out+'glb/'+f)
+}
 console.log('regions',rows.length,'airfields',Object.keys(fieldMap).length,'meshes',Object.keys(modelMap).length)
 for(const f of ['index.html','flight.css','sim.js']){
  const b=fs.readFileSync(out+f)

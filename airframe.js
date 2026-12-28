@@ -60,22 +60,35 @@ export function flightWindows(jet,s,rings){
        6:[[.026,.046,.095,.428],[.039,.056,.095,.418],[.060,.071,.102,.398],[.088,.092,.138,.380]]  // 777-9 (interpolated)
      }
      const stations=table[s.idx]||table[0]
+     // Find exact front-center station t where the nose crown equals height y (so x = 0 cleanly!)
+     function tAtCrown(yTarget){
+       for(let i=0;i<30;i++){
+         const c0=rings[i][2]+rings[i][1],c1=rings[i+1][2]+rings[i+1][1]
+         if(yTarget>=c0&&yTarget<=c1){
+           const f=(yTarget-c0)/Math.max(c1-c0,1e-6)
+           return (i+f)*.01
+         }
+       }
+       return stations[0][0]
+     }
      for(let j=0;j<panes;j++){
        const left=stations[j],right=stations[j+1]
        const lerp=(a,b,f)=>a+(b-a)*f
        function hpane(u,v,h){
-         const tBot=lerp(left[0],right[0],u),tTop=lerp(left[1],right[1],u)
-         const t=lerp(tBot,tTop,v)*100,i=Math.min(99,Math.floor(t)),f=t-i
-         const [,w,y0]=rings[i].map((a,k)=>lerp(a,rings[i+1][k],f))
          const yBot=r*lerp(left[2],right[2],u),yTop=r*lerp(left[3],right[3],u)
          const y=lerp(yBot,yTop,v)
+         const tBotL=j===0?tAtCrown(r*left[2]):left[0]
+         const tTopL=j===0?tAtCrown(r*left[3]):left[1]
+         const tBot=lerp(tBotL,right[0],u),tTop=lerp(tTopL,right[1],u)
+         const t=lerp(tBot,tTop,v)*100,i=Math.min(99,Math.floor(t)),f=t-i
+         const [,w,y0]=rings[i].map((a,k)=>lerp(a,rings[i+1][k],f))
          const dy=y-y0
          const rr=w+h
          const x=side*Math.sqrt(Math.max(0,rr*rr-dy*dy))
          return vec(x,y,(t*.01-.5)*l)
        }
        patch(jet,gasket,(u,v)=>hpane(u,v,.012),8,5)
-       patch(jet,glass,(u,v)=>hpane(.085+u*.83,.11+v*.78,.020),8,5)
+       patch(jet,glass,(u,v)=>hpane((j===0?.045:.085)+u*(j===0?.87:.83),.11+v*.78,.020),8,5)
      }
    }
    const probe=mesh(jet,new T.CylinderGeometry(.012,.032,.35,9),edge,side*r*.927,-.14*r,-.412*l)
