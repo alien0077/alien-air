@@ -118,6 +118,11 @@ https://creativecommons.org/publicdomain/zero/1.0/
 - Airbus A321neo (`a21n.glb`, original WizzAir livery stripped & repainted to Alien Air)
 來源：Sketchfab 公開模型，已依授權去除原航空公司塗裝並套用 Alien Air 配色整合至遊戲中。
 
+Landmarks 3D Models (`assets/glb/landmarks/*.glb`):
+- CC BY 衍生減面整合（貼圖縮放至 <=1024px 並對齊實機公尺尺寸）：Great Sphinx of Giza (`sphinx.glb`), Taj Mahal (`taj.glb`), Abu Simbel (`abusimbel.glb`, 免費簡化版), Parthenon (`athens.glb`), Machu Picchu (`inca.glb`)。來源：Sketchfab CC BY 公開模型。
+- 原創 Blender 重建（避免使用 CC BY-NC 素材）：Angkor Wat (`angkor.glb`) 由 `tools/build_nc_landmarks.py` 全程以程式幾何原創建立，未複製任何 CC BY-NC 網格或貼圖。
+- 自由女神像、雪梨歌劇院、里約基督像（`christRio`）、佩特拉卡茲尼神殿（`petraTreasury`）：沿用專案既有自建雕塑與幾何模型（因對應外部檔為大面積航照雜訊、面朝側邊或 CC BY-NC 授權）。
+
 城市與機場近景
 新增機場航廈、機庫、空橋、塔台及停機位置取自 © OpenStreetMap contributors。assets/airport-structures.json 與合併後的 field 分檔依 ODbL 1.0 提供。
 https://www.openstreetmap.org/copyright
@@ -128,3 +133,8 @@ https://registry.opendata.aws/sentinel-2-l2a-cogs/
 外牆接縫紋理為 Poly Haven 的 Concrete Tile Facade，CC0，已縮小並調整明暗。
 https://polyhaven.com/a/concrete_tile_facade
 樓層、窗框、陽台、設備、路樹、車輛及物件高度依可用地圖資料推估，非建築測繪成果。
+
+地勤人員頭部幾何與皮膚材質以 Infinite, 3D Head Scan by Lee Perry-Smith 為基礎，CC BY 3.0，取自 Three.js 範例。已裁去肩部、調整比例並重新配戴裝備。人員造型及服裝為模擬。
+https://www.triplegangers.com/ · https://www.ir-ltd.net/
+https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
+https://creativecommons.org/licenses/by/3.0/

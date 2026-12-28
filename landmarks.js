@@ -1,3 +1,5 @@
+import {hasLandmarkGlb,loadLandmarkGlb} from './landmark-glb.js'
+import {statueMesh} from './sculpture.js'
 // Local metres, Y up. Geometry is original, simplified for the simulator.
 import {finish} from './finish.js'
 import {pbrMaps} from './pbr.js'
@@ -9,7 +11,7 @@ import cities from './assets/tour-sites.json' with {type:'json'}
 export const districts=cities
 export const localSights=[
  ['giza','giza','古夫金字塔',29.97923,31.1342,139,435,'吉薩三座大金字塔中最大的一座。從上方看四條斜稜，會發現底部近似正方形。'],
- ['sphinx','giza','獅身人面像',29.97528,31.1376,20,128,'獅身與人首由石灰岩雕出，前爪向東伸展。看向西面，可以找到哈夫拉的金字塔。'],
+ ['sphinx','giza','獅身人面像',29.97528,31.1376,20,66,'獅身與人首由石灰岩雕出，前爪向東伸展。看向西面，可以找到哈夫拉的金字塔。'],
  ['khafre','giza','哈夫拉金字塔',29.9761,31.1308,136,410,'塔頂附近保留了一層較平滑的外殼。試著從空中分辨它和古夫金字塔。'],
  ['menkaure','giza','孟卡拉金字塔',29.9725,31.1283,65,258,'三大金字塔中位置最南、體積最小的一座。注意基座附近顏色較深的石材。'],
  ['dubai','dubai','杜拜塔',25.19719,55.27438,828,1240,'杜拜塔高 828 公尺。三翼平面隨高度逐段退縮，最後收束成一根細長尖塔。'],
@@ -133,11 +135,11 @@ export function model(id,near=true,skipHead=false){
      }else finish(m,'paint')
    }
  }
- bakeAirframe(root,[])
+ bakeAirframe(root,[],historic)
  root.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=near})
  return root
 }
-export function installSights(group,key,height,prepareModel){
+export function installSights(group,key,height,prepareModel,installGiza){
  const list=landmarks.filter(m=>m.key===key)
  if(!list.length)return
  const installed=[]
@@ -145,20 +147,21 @@ export function installSights(group,key,height,prepareModel){
    const lod=new T.LOD(),y=['opera','bridge'].includes(m.id)?0:height(m.x,m.z)
    lod.position.set(m.x,y,m.z)
    lod.rotation.y=({sphinx:Math.PI/2,bridge:-.23,opera:-.28,liberty:1.02,athens:1.34,abusimbel:1.98})[m.id]||0
-   const close=model(m.id,true,m.id==='liberty'&&!!prepareModel)
-   if(m.id==='sphinx'){
-     if(prepareModel){
-       prepareModel('limestone')?.then(geo=>{
-         if(group.userData.closed)return
-         close.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});close.clear()
-         const maps=pbrMaps('limestone',0.28)
-         const mat=finish(new T.MeshStandardMaterial({color:0xfff6e5,bumpMap:maps.bumpMap,bumpScale:.48,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.92,metalness:0}),'monolith')
-         const sculpture=new T.Mesh(geo,mat)
-         sculpture.castShadow=sculpture.receiveShadow=true
-         close.add(sculpture);group.userData.version++
-       }).catch(e=>console.warn('石雕模型未載入',e))
-     }
-   }else if(m.id==='abusimbel'&&prepareModel){
+   if(hasLandmarkGlb(m.id)){
+     const close=model(m.id,true,false)
+     lod.addLevel(close,0);lod.addLevel(model(m.id,false),Math.max(1600,m.distance*3),.12)
+     loadLandmarkGlb(m.id,close,group,()=>{close.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});close.clear()})
+     group.add(lod);installed.push({...m,y,lod})
+     continue
+   }
+   if(m.id==='sphinx'&&prepareModel&&installGiza){
+     installGiza(group,lod,prepareModel)
+     group.add(lod);installed.push({...m,y,lod})
+     continue
+   }
+   const head=m.id==='liberty'&&prepareModel?.('libertyHead')
+   const close=model(m.id,true,!!head)
+   if(m.id==='abusimbel'&&prepareModel){
      prepareModel('abuSimbel')?.then(geo=>{
        if(group.userData.closed)return
        close.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});close.clear()
@@ -167,14 +170,16 @@ export function installSights(group,key,height,prepareModel){
        temple.castShadow=temple.receiveShadow=true
        close.add(temple);group.userData.version++
      }).catch(e=>console.warn('阿布辛貝模型未載入',e))
-   }else if(m.id==='liberty'&&prepareModel){
-     prepareModel('libertyHead')?.then(geo=>{
+   }else if(head){
+     head.then(geo=>{
        if(group.userData.closed)return
-       const maps=pbrMaps('copper',1.5)
-       const head=new T.Mesh(geo,finish(new T.MeshStandardMaterial({color:0xf4fff9,map:maps.map,bumpMap:maps.bumpMap,bumpScale:.18,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:.60,metalness:.34}),'patina'))
-       head.position.set(0,76.3,0);head.castShadow=head.receiveShadow=true
-       close.add(head);group.userData.version++
-     }).catch(e=>console.warn('頭像模型未載入',e))
+       close.add(statueMesh('liberty',geo));group.userData.version++
+     }).catch(e=>{
+       if(group.userData.closed)return
+       console.warn('頭像模型未載入',e)
+       close.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+       close.clear();close.add(model('liberty'));group.userData.version++
+     })
    }
    lod.addLevel(close,0);lod.addLevel(model(m.id,false),Math.max(1600,m.distance*3),.12)
    group.add(lod);installed.push({...m,y,lod})

@@ -1,3 +1,5 @@
+import {hasLandmarkGlb,loadLandmarkGlb} from './landmark-glb.js'
+import {statueMesh} from './sculpture.js'
 import concrete from './assets/materials/concrete.jpg'
 import {batchBoxes} from './airside.js'
 import {finish} from './finish.js'
@@ -7,12 +9,19 @@ import {box,mesh} from './jet.js'
 export function monument(parent,key,h,study=false,prepareModel=null){
  const m=new T.Group()
  parent.add(m);m.position.y=h(0,0)
- if(!study&&prepareModel&&(key==='petra'||key==='rio'||key==='taj')){
+ if(!study&&hasLandmarkGlb(key)){
+   if(key==='petra')m.rotation.y=1.45
+   loadLandmarkGlb(key,m,parent,()=>{m.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});m.clear()})
+ }else if(!study&&prepareModel&&(key==='petra'||key==='rio'||key==='taj')){
    const assetName=key==='petra'?'petraTreasury':key==='rio'?'christRio':'tajMahal'
    if(key==='petra')m.rotation.y=1.45
    prepareModel(assetName)?.then(geo=>{
      if(parent.userData.closed)return
      m.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});m.clear()
+     if(key==='rio'){
+       m.add(statueMesh(key,geo));parent.userData.version++
+       return
+     }
      const maps=pbrMaps('limestone',key==='petra'?0.3:key==='taj'?0.22:0.35)
      const style=key==='taj'?'marble':'monolith'
      const mat=finish(new T.MeshStandardMaterial({color:0xffffff,bumpMap:maps.bumpMap,bumpScale:key==='petra'?.46:key==='taj'?.16:.28,roughnessMap:maps.roughnessMap,vertexColors:true,side:T.DoubleSide,roughness:key==='taj'?.48:.9,metalness:key==='taj'?.04:0}),style)
@@ -26,7 +35,7 @@ export function monument(parent,key,h,study=false,prepareModel=null){
  const dark=finish(new T.MeshStandardMaterial({color:key==='petra'?0x73493a:0x624f42,roughness:.92,metalness:0}),key==='petra'?'monolith':'stone')
  const block=(x,y,z,w,a,l,material=stone)=>box(m,material,x,y,z,w,a,l)
  const tower=(x,z,r,y,t,r2=r)=>mesh(m,new T.CylinderGeometry(r2,r,t,24),stone,x,y+t/2,z)
- if(!study&&['rio','rome','taj','maya','wall','inca','petra'].includes(key)){
+ if(!study&&['rome','maya','wall','inca'].includes(key)){
    const tex=new T.TextureLoader().load(concrete,()=>parent.userData.version++)
    tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(3,2)
    stone.map=tex;stone.color.multiplyScalar(1.28)

@@ -1,3 +1,4 @@
+import {mergeAirport} from './scenery-pack.js'
 import fs from 'node:fs'
 import {build} from 'esbuild'
 import {gzipSync} from 'node:zlib'
@@ -12,8 +13,10 @@ const put=(name,bytes)=>{
  return link
 }
 const fields={...json('assets/fields.json'),...json('assets/tour-fields.json')}
+const structures=json('assets/airport-structures.json')
+const ortho=json('assets/city/airport-ortho.json'),insets=json('assets/city/us-ortho.json')
 const fieldMap={}
-for(const [key,data] of Object.entries(fields))fieldMap[key]=put('field-'+key,JSON.stringify(data))
+for(const [key,data] of Object.entries(fields))fieldMap[key]=put('field-'+key,JSON.stringify(mergeAirport(data,structures[key])))
 const parts=fs.readFileSync('assets/models/parts.bin'),info=json('assets/models/parts.json')
 const modelMap={}
 for(const [key,[offset,count,n]] of Object.entries(info)){
@@ -21,6 +24,7 @@ for(const [key,[offset,count,n]] of Object.entries(info)){
  modelMap[key]=put(key,source)
 }
 for(const key of Object.keys(json('assets/models/detail8.json')))modelMap[key]=put(key,fs.readFileSync('assets/models/'+key+'.bin'))
+modelMap.crewFace=put('crew-face',fs.readFileSync('assets/models/crew-face.bin'))
 const rows=['places.json','airports.json','assets/tour-sites.json','assets/tour-ports.json'].flatMap(json)
 const meta=json('assets/terrain.json')
 const elevation={},photos={},atlas={}
@@ -35,7 +39,13 @@ for(const [key] of rows){
  elevation[key]=put('height-'+key,fs.readFileSync('assets/'+key+'.bin'))
  photos[key]=putRaw(key,'assets/'+key+'.jpg')
  const img='assets/city/'+key+'.jpg'
- atlas[key]=[putRaw('city-'+key,'assets/city/'+key+'.bin'),fs.existsSync(img)?putRaw('ortho-'+key,img):null]
+ const entry=atlas[key]=[putRaw('city-'+key,'assets/city/'+key+'.bin'),putRaw('ortho-'+key,img)]
+ if(structures[key]){
+   if(!ortho[key]||!ortho[key+'-path'])throw Error('Missing airport imagery bounds '+key)
+   entry[2]=ortho[key]
+   entry[3]=[putRaw('approach-'+key,'assets/city/'+key+'-path.jpg'),ortho[key+'-path']]
+ }
+ if(insets[key])entry[4]=[putRaw('aerial-'+key,'assets/city/'+key+'-aerial.jpg'),insets[key]]
 }
 const lookup=put('airports',fs.readFileSync('assets/thresholds.json'))
 const manifest={photos,elevation,atlas,fieldMap,modelMap,lookup}
@@ -59,6 +69,10 @@ fs.writeFileSync(out+'LICENSES.txt',read('node_modules/three/LICENSE')+'\n'+read
 if(fs.existsSync('assets/glb')){
  fs.mkdirSync(out+'glb',{recursive:true})
  for(const f of fs.readdirSync('assets/glb'))if(f.endsWith('.glb'))fs.copyFileSync('assets/glb/'+f,out+'glb/'+f)
+ if(fs.existsSync('assets/glb/landmarks')){
+  fs.mkdirSync(out+'glb/landmarks',{recursive:true})
+  for(const f of fs.readdirSync('assets/glb/landmarks'))if(f.endsWith('.glb'))fs.copyFileSync('assets/glb/landmarks/'+f,out+'glb/landmarks/'+f)
+ }
 }
 console.log('regions',rows.length,'airfields',Object.keys(fieldMap).length,'meshes',Object.keys(modelMap).length)
 for(const f of ['index.html','flight.css','sim.js']){
