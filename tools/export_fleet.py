@@ -108,14 +108,14 @@ SPECS = {
         tail_sweep_y=-25.5,
         eng_x=(6.0, 24.0), eng_y=(-4.5, 16.0), eng_z=(-4.8, 1.5), eng_lip_y=12.4, eng_aqua_y=(2.0, 3.6),
         decks=[
-            # Main deck
-            (0.50, 0.17, 0.12, 0.78, -22.5, 26.5, (1.8, 3.9),
-             [(-24.5, -22.2), (-9.8, -7.8), (2.2, 4.0), (13.0, 14.8), (24.5, 27.0)]),
-            # Upper deck hump
-            (2.85, 0.16, 0.11, 0.76, 12.2, 23.0, (1.0, 2.8),
-             [(18.8, 20.5)]),
+            # Main deck (exact door-window height z=-0.17, extending forward to y=32.6 into the nose like real 747-400!)
+            (-0.17, 0.16, 0.115, 0.72, -18.4, 32.6, (1.2, 3.8),
+             [(-20.6, -18.8), (-6.2, -4.4), (3.9, 5.7), (15.7, 17.5), (25.0, 26.8)]),
+            # Upper deck hump (exact upper door-window height z=2.24)
+            (2.24, 0.15, 0.11, 0.70, 11.4, 24.8, (1.0, 2.8),
+             [(19.3, 21.0)]),
         ],
-        wordmark=(2.8, 11.2, 2.18, 2.15),
+        wordmark=(10.6, 10.2, 1.15, 1.95),
         tail_logo=(-27.5, 8.8, 9.6, 8.8),
         hull_ratio=0.92,
     ),
@@ -231,6 +231,63 @@ def stretch_cabin_y(objs, delta):
             v.co.y = shift_y(v.co.y)
         o.data.update()
 
+def sculpt_747_nose(objs):
+    """Give Boeing 747-400 a prouder, more upright forehead/windshield matching real 747-400 profile."""
+    from math import exp
+    for o in objs:
+        for v in o.data.vertices:
+            y, z = v.co.y, v.co.z
+            if y > 22.0 and z > 0.55:
+                tz = min(1.0, (z - 0.55) / 1.15)
+                bell = exp(-((y - 29.8) / 2.65) ** 2)
+                v.co.z += 0.44 * tz * bell
+                if z > 1.15:
+                    tz2 = min(1.0, (z - 1.15) / 0.85)
+                    v.co.y -= 0.45 * tz2 * exp(-((y - 30.2) / 1.85) ** 2)
+        o.data.update()
+
+def add_747_mullions(mat_white):
+    """Add crisp white vertical dividers on the 747-400 cockpit windshield (classic 6-pane look)."""
+    bm = bmesh.new()
+    # Positions along front curved windshield (y_base, x_abs, width)
+    posts = [
+        (31.88, 0.00, 0.055),  # center post
+        (31.18, 0.92, 0.055),  # L1/R1 post
+        (29.82, 1.98, 0.065),  # side corner post
+    ]
+    z_bot, z_top = 1.54, 2.13
+    for y0, xa, hw in posts:
+        sides = (0,) if xa < 0.01 else (-1, 1)
+        for sd in sides:
+            xc = sd * xa
+            # Thin extruded bar hugging outer glass curve
+            pts_b = [
+                (xc - hw, y0 - 0.04, z_bot),
+                (xc + hw, y0 - 0.04, z_bot),
+                (xc + hw, y0 - 0.18, z_bot),
+                (xc - hw, y0 - 0.18, z_bot),
+            ]
+            pts_t = [
+                (xc - hw, y0 - 0.90, z_top),
+                (xc + hw, y0 - 0.90, z_top),
+                (xc + hw, y0 - 1.06, z_top),
+                (xc - hw, y0 - 1.06, z_top),
+            ]
+            vb = [bm.verts.new(p) for p in pts_b]
+            vt = [bm.verts.new(p) for p in pts_t]
+            bm.faces.new(vb)
+            bm.faces.new(list(reversed(vt)))
+            for k in range(4):
+                kn = (k + 1) % 4
+                bm.faces.new((vb[k], vb[kn], vt[kn], vt[k]))
+    me = bpy.data.meshes.new('B747CockpitMullions')
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new('B747CockpitMullions', me)
+    bpy.context.collection.objects.link(ob)
+    ob.data.materials.append(mat_white)
+    return ob
+
 def convert_one(key):
     spec = SPECS[key]
     src = os.path.join(SRC_DIR, spec['src'])
@@ -276,6 +333,8 @@ def convert_one(key):
     # Optional fuselage cabin stretch (737-10 / 737-7)
     if spec['stretch_delta']:
         stretch_cabin_y(objs, spec['stretch_delta'])
+    if key == 'b744':
+        sculpt_747_nose(objs)
 
     # Alien Air material palette (note Blender Base Color is linear!)
     for m in bpy.data.materials:
@@ -451,6 +510,8 @@ def convert_one(key):
         # 3. Vertical tailfin wing+star logo decals (both sides)
         tyc, tylen, tzc, tzh = spec['tail_logo']
         build_exact_decal('AlienAirTailLogo', DECAL_TAIL, tyc, tylen, tzc, tzh, offset=0.048, nu=10, nv=6, probe_x=2.5, fallback_x=0.22)
+        if key == 'b744':
+            add_747_mullions(hull_obj.data.materials[0])
 
     bpy.ops.export_scene.gltf(
         filepath=out,
